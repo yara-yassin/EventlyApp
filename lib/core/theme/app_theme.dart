@@ -19,6 +19,7 @@ class AppTheme {
       // Error
       error: EventlyLightAppColors.redColor,
 
+
       // Surface
       surface: EventlyLightAppColors.inputColor,
       onSurface: EventlyLightAppColors.mainTextColor,

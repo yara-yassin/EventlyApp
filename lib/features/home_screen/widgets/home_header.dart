@@ -15,6 +15,7 @@ class HeaderSection extends StatelessWidget {
     final localizations = context.localization;
     final themeProvider = context.watch<ThemeProvider>();
     final localeProvider = context.watch<LocaleProvider>();
+    var isDark = themeProvider.isDarkMode;
 
     return Row(
       children: [
@@ -42,12 +43,10 @@ class HeaderSection extends StatelessWidget {
 
         IconButton(
           onPressed: () {
-            themeProvider.toggleTheme(!themeProvider.isDarkMode);
+            themeProvider.toggleTheme(!isDark);
           },
           icon: Icon(
-            themeProvider.isDarkMode
-                ? Icons.dark_mode_outlined
-                : Icons.light_mode_outlined,
+            isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
             color: colors.primary,
             size: 25,
           ),

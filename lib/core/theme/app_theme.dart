@@ -24,6 +24,7 @@ class AppTheme {
       surface: EventlyLightAppColors.inputColor,
       onSurface: EventlyLightAppColors.mainTextColor,
       onSurfaceVariant: EventlyLightAppColors.secondaryTextColor,
+
       surfaceContainerHighest: EventlyLightAppColors.backgroundColor,
       // Outline
       outline: EventlyLightAppColors.disableColor,

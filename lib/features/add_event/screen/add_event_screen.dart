@@ -1,0 +1,244 @@
+import 'package:evently_app/core/fonts/font_weights.dart';
+import 'package:evently_app/core/model/category_model.dart';
+import 'package:evently_app/core/shared_widgets/container_item/container_item.dart';
+import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/providers/theme_provider.dart';
+import '../../../core/shared_widgets/category_item/custom_category_items.dart';
+import '../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
+import '../../../core/shared_widgets/custom_text_field/custom_text_field.dart';
+import '../../../core/size/app_size.dart';
+import '../widgets/choose_row.dart';
+
+class AddEventScreen extends StatefulWidget {
+  const AddEventScreen({super.key});
+
+  @override
+  State<AddEventScreen> createState() => _AddEventScreenState();
+}
+
+class _AddEventScreenState extends State<AddEventScreen> {
+  int selectedCategoryIndex = 0;
+  DateTime? selectedDate;
+  TimeOfDay? selectedTime;
+
+  Future<void> selectDate() async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedDate ?? DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime(2035),
+    );
+
+    if (pickedDate != null) {
+      setState(() {
+        selectedDate = pickedDate;
+      });
+    }
+  }
+
+  Future<void> selectTime() async {
+    final colors = context.colorScheme;
+
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: selectedTime ?? TimeOfDay.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            timePickerTheme: TimePickerThemeData(
+              dayPeriodColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return colors.primary;
+                }
+                return colors.surfaceContainerHigh;
+              }),
+
+              dayPeriodTextColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return colors.onPrimary;
+                }
+                return colors.onSurface;
+              }),
+              dayPeriodBorderSide: BorderSide(
+                color: colors.outlineVariant,
+                width: 1.5,
+              ),
+              hourMinuteColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return colors.primary;
+                }
+                return context.appTheme.scaffoldBackgroundColor;
+              }),
+              hourMinuteShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: colors.outlineVariant, width: 1.5),
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        selectedTime = pickedTime;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colorScheme;
+    final textTheme = context.textTheme;
+    final localizations = context.localization;
+    final width = context.width;
+    final height = context.height;
+
+    final themeProvider = context.watch<ThemeProvider>();
+
+    final List<CategoryModel> categories = CategoryModel.getCategories(
+      localizations,
+    );
+
+    return Scaffold(
+      appBar: CustomAppBar(
+        leadingWidget: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 16, top: 16),
+          child: IconButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            style: IconButton.styleFrom(
+              backgroundColor: colors.surfaceContainerHigh,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(color: colors.outlineVariant, width: 1),
+              ),
+              fixedSize: const Size(42, 42),
+              padding: EdgeInsets.zero,
+            ),
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 20,
+              color: colors.primary,
+            ),
+          ),
+        ),
+        titleWidget: Text(localizations.addEvent, style: textTheme.titleMedium),
+      ),
+
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: height * 0.016,
+              children: [
+                ContainerItem(
+                  height: height * 0.25,
+                  verticalPadding: height * 0.01,
+                  image: DecorationImage(
+                    image: AssetImage(
+                      categories[selectedCategoryIndex].getCategoryImage(
+                        themeProvider.isDarkMode,
+                      ),
+                    ),
+                    fit: BoxFit.fill,
+                  ),
+                  radius: 16,
+                  borderWidth: 1,
+                ),
+
+                SizedBox(
+                  height: height * 0.05,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: categories.length,
+                    separatorBuilder: (context, index) {
+                      return SizedBox(width: width * 0.02);
+                    },
+                    itemBuilder: (context, index) {
+                      return CustomCategoryItem(
+                        category: categories[index],
+                        isSelected: selectedCategoryIndex == index,
+                        onTap: () {
+                          setState(() {
+                            selectedCategoryIndex = index;
+                          });
+                        },
+                      );
+                    },
+                  ),
+                ),
+                Text(
+                  localizations.title,
+                  style: textTheme.bodyLarge!.copyWith(fontSize: 16),
+                ),
+                CustomTextField(
+                  hintText: localizations.eventTitle,
+                  fillColor: colors.surface,
+                  focusedBorderColor: colors.primary,
+                  hintStyle: textTheme.bodyMedium!.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeightHelper.regular,
+                  ),
+                  borderColor: colors.outlineVariant,
+                ),
+                Text(
+                  localizations.description,
+                  style: textTheme.bodyLarge!.copyWith(fontSize: 16),
+                ),
+                CustomTextField(
+                  hintText: "${localizations.eventDescription} ...",
+                  fillColor: colors.surface,
+                  focusedBorderColor: colors.primary,
+                  hintStyle: textTheme.bodyMedium!.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeightHelper.regular,
+                  ),
+                  borderColor: colors.outlineVariant,
+                  maxLines: 7,
+                ),
+                ChooseRow(
+                  icon: Icons.calendar_month_outlined,
+                  eventText: localizations.eventDate,
+                  chooseText: selectedDate == null
+                      ? localizations.chooseDate
+                      : DateFormat(
+                          'EEE, dd MMM yyyy',
+                          'en',
+                        ).format(selectedDate!),
+                  textOnPressed: selectDate,
+                ),
+                ChooseRow(
+                  icon: Icons.watch_later_outlined,
+                  eventText: localizations.eventTime,
+                  chooseText: selectedTime == null
+                      ? localizations.chooseTime
+                      : selectedTime!.format(context),
+                  textOnPressed: selectTime,
+                ),
+                SizedBox(height: height * 0.02),
+                CustomElevatedButton(
+                  text: localizations.addEvent,
+                  onButtonPressed: () {},
+                  height: height,
+                  colorTheme: colors,
+                  textTheme: textTheme,
+                  radius: 16,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

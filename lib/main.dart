@@ -1,0 +1,95 @@
+import 'package:evently_app/features/add_event/screen/add_event_screen.dart';
+import 'package:evently_app/features/auth/sign_up/screen/sign_up.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'core/providers/locale_provider.dart';
+import 'core/providers/theme_provider.dart';
+import 'core/routes/app_routes.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/login/screen/login_screen.dart';
+import 'features/favorite_screen/screen/favorite_screen.dart';
+import 'features/home_screen/screen/home_screen.dart';
+import 'features/onboarding/screens/introduction_screen.dart';
+import 'features/onboarding/screens/onboarding_screen_1.dart';
+import 'features/profile_screen/screen/profile_screen.dart';
+import 'features/tabs/screen/screen_tabs.dart';
+import 'l10n/app_localizations.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final themeProvider = ThemeProvider();
+  final localeProvider = LocaleProvider();
+
+  await themeProvider.loadTheme();
+  await localeProvider.loadLocale();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: themeProvider),
+        ChangeNotifierProvider.value(value: localeProvider),
+      ],
+      child: MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+    final localeProvider = context.watch<LocaleProvider>();
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeProvider.themeMode,
+
+      locale: localeProvider.locale,
+
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+
+      supportedLocales: AppLocalizations.supportedLocales,
+
+      initialRoute: EvenlyAppRoutes.onboarding1RouteName,
+
+      routes: {
+        EvenlyAppRoutes.onboarding1RouteName: (context) => OnboardingScreen1(),
+
+        EvenlyAppRoutes.introductionScreenRouteName: (context) =>
+            IntroductionScreen(
+              onFinished: () {
+                Navigator.pushReplacementNamed(
+                  context,
+                  EvenlyAppRoutes.loginScreenRouteName,
+                );
+              },
+            ),
+        EvenlyAppRoutes.screenTabsRouteName: (context) => ScreenTabs(
+          onAddEvent: () {
+            Navigator.pushNamed(
+              context,
+              EvenlyAppRoutes.addEventScreenRouteName,
+            );
+          },
+        ),
+        EvenlyAppRoutes.homeScreenRouteName: (context) => HomeScreen(),
+        EvenlyAppRoutes.favoriteScreenRouteName: (context) => FavoriteScreen(),
+        EvenlyAppRoutes.profileScreenRouteName: (context) => ProfileScreen(),
+
+        EvenlyAppRoutes.loginScreenRouteName: (context) => LoginScreen(),
+        EvenlyAppRoutes.signupScreenRouteName: (context) => SignUpScreen(),
+        EvenlyAppRoutes.addEventScreenRouteName: (context) => AddEventScreen(),
+      },
+
+      // home: ProductsParentScreen(),
+      // home: DeactivateExample(),
+    );
+  }
+}

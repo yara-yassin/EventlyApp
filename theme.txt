@@ -1,0 +1,185 @@
+//setState():                    //STATE UPDATE
+الداتا بتاعي موجوه في نفس الصفحه بس بتتغير
+
+class FavoriteButton extends StatefulWidget {
+  const FavoriteButton({super.key});
+
+  @override
+  State<FavoriteButton> createState() =>
+      _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<FavoriteButton> {
+
+  bool isFavorite = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () {
+        setState(() {
+          isFavorite = !isFavorite;
+        });
+      },
+      icon: Icon(
+        isFavorite
+            ? Icons.favorite
+            : Icons.favorite_border,
+      ),
+    );
+  }
+
+
+
+//didUpdateWidget():         // PARENT UPDATE
+الداتا جايه من ال parent و محتاجه اعدل عليها:
+مثال :
+عملنا صفحه في المنجات بتاعنا و فيها زراير لانواع منتجات كتير و بناخد من ال parent ال category id بتاعنا علشان يرجع الداتا الصح.
+لو جينا في العادي نشتغل و ننقل لنوع منتج مختلف الصفحه مش هتتغير ليه؟
+علشان الcategory id زي ما هو متغيرش فهنحتاج نستخدم ال didUpdateWidget علشان نشوف لو ال oldWidget بتساوي ال newWidget و لا لا لو بيساوا بعض ابعت ال  category id الجديد لل newWidget
+
+Parent:
+
+import 'package:flutter/material.dart';
+import 'products_screen.dart';
+
+class ProductsParentScreen extends StatefulWidget {
+  const ProductsParentScreen({super.key});
+
+  @override
+  State<ProductsParentScreen> createState() =>
+      _ProductsParentScreenState();
+}
+
+class _ProductsParentScreenState extends State<ProductsParentScreen> {
+  int selectedCategoryId = 1;
+
+  void changeCategory(int categoryId) {
+    setState(() {
+      selectedCategoryId = categoryId;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Products'),
+      ),
+      body: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                onPressed: () => changeCategory(1),
+                child: const Text('Electronics'),
+              ),
+              ElevatedButton(
+                onPressed: () => changeCategory(2),
+                child: const Text('Clothes'),
+              ),
+              ElevatedButton(
+                onPressed: () => changeCategory(3),
+                child: const Text('Books'),
+              ),
+            ],
+          ),
+
+          Expanded(
+            child: ProductsScreen(
+              categoryId: selectedCategoryId,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+//child:
+
+import 'package:flutter/material.dart';
+
+class ProductsScreen extends StatefulWidget {
+  final int categoryId;
+
+  const ProductsScreen({
+    super.key,
+    required this.categoryId,
+  });
+
+  @override
+  State<ProductsScreen> createState() => _ProductsScreenState();
+}
+
+class _ProductsScreenState extends State<ProductsScreen> {
+  List<String> products = [];
+
+  @override
+  void initState() {
+    super.initState();
+
+    getProducts(widget.categoryId);
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.categoryId != widget.categoryId) {
+      getProducts(widget.categoryId);
+    }
+  }
+
+  void getProducts(int categoryId) {
+    setState(() {
+      products = getProductsByCategory(categoryId);
+    });
+  }
+
+  List<String> getProductsByCategory(int categoryId) {
+    switch (categoryId) {
+      case 1:
+        return ['Laptop', 'Mobile', 'Headphones'];
+
+      case 2:
+        return ['T-Shirt', 'Jeans', 'Jacket'];
+
+      case 3:
+        return ['Flutter Book', 'Dart Book', 'Clean Code'];
+
+      default:
+        return [];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: products.length,
+      itemBuilder: (context, index) {
+        return ListTile(
+          title: Text(products[index]),
+        );
+      },
+    );
+  }
+
+
+//deactivate():
+لما اشيل ال widget من مكان و انقلها لمكان تاني باستخدام ال Global key فال state بتتنقل من مكان لمكان
+مثال:
+فيديو ظاهر فوف عادي لو اسحبه ينزل تحت ينزل و هو شغال و في نفس التوقيت بتاع الفيديو اللي حركته فيه متغيرش
+
+لازم علشان اعمل كدا استخدم activate()
+
+
+//dispose();
+بتنضف الحاجات اللي مش هحتاجها اول لمااخرج من الصفحه لو رجعت للصفحة تاني مش هلاقيهم هلاقيهم فاضيين
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }

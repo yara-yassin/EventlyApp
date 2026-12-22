@@ -10,7 +10,6 @@ class AppTheme {
     brightness: Brightness.light,
 
     scaffoldBackgroundColor: EventlyLightAppColors.backgroundColor,
-
     colorScheme: const ColorScheme.light(
       // Primary
       primary: EventlyLightAppColors.mainColor,

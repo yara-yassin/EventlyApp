@@ -1,19 +1,20 @@
 # Evently App 🎉
 
-**Evently** is a Flutter application designed to help users explore, organize, and manage events through a simple and user-friendly interface.
+**Evently** is a Flutter application designed to help users discover, organize, and manage events through a clean and user-friendly interface.
 
 ## ✨ Features
 
-- **Onboarding:** Introduction screens to welcome users to the app.
-- **Authentication UI:** Login and registration screens.
-- **Home Screen:** Browse events and explore different categories.
-- **Event Categories:** Filter events by category, such as Sport, Birthday, Meeting, Book Club, and Exhibition.
-- **Add Event:** Create an event by selecting its category, adding a title and description, choosing a date, and selecting a time.
+- **Onboarding:** Introduction screens for new users.
+- **Authentication:** Login and registration screens.
+- **Home:** Browse events and explore different categories.
+- **Event Categories:** Explore and filter events by category.
+- **Add Event:** Create events by entering a title and description, selecting a category, and choosing a date and time.
+- **Event Details:** View event information. *(Planned)*
+- **Edit Event:** Update existing event information. *(Planned)*
 - **Favorites:** Save and view favorite events.
-- **Profile:** Manage app preferences and settings.
-- **Dark & Light Mode:** Switch between different app themes.
-- **Localization:** Support for English and Arabic.
-- **Responsive UI:** Layouts designed to adapt to different screen sizes.
+- **Profile:** Manage user preferences.
+- **Dark & Light Mode:** Switch between app themes.
+- **Localization:** English and Arabic language support.
 
 ## 🛠️ Technologies & Packages
 
@@ -21,28 +22,66 @@
 - **Dart** – Programming language.
 - **Provider** – State management.
 - **SharedPreferences** – Local storage for app preferences.
-- **Flutter Localizations** – Internationalization and localization.
+- **Flutter Localizations** – Localization support.
 - **Intl** – Date and time formatting.
 
-## 📱 App Structure
+## 📂 Project Structure
 
-The application includes the following main sections:
+The project follows a feature-based structure to keep the code organized and maintainable.
 
-- Home
-- Favorites
-- Add Event
-- Profile
+```text
+lib/
+│
+├── core/
+│   ├── colors/
+│   ├── fonts/
+│   ├── images/
+│   ├── model/
+│   ├── providers/
+│   ├── routes/
+│   ├── shared_widgets/
+│   ├── size/
+│   └── theme/
+│
+├── features/
+│   ├── add_event/
+│   ├── auth/
+│   ├── edit_event/       # Planned
+│   ├── event_details/    # Planned
+│   ├── favorite_screen/
+│   ├── home_screen/
+│   ├── onboarding/
+│   ├── profile_screen/
+│   └── tabs/
+│
+├── l10n/
+│
+└── main.dart
+```
+
+### Folder Organization
+
+- **core:** Contains shared resources and reusable components used throughout the application.
+- **features:** Contains the different features and screens of the app.
+- **l10n:** Contains localization files for supported languages.
+- **main.dart:** Application entry point.
+
+## 🎨 UI & Design
+
+- Reusable custom widgets.
+- Centralized colors, fonts, and theme configuration.
+- Light and dark themes.
+- English and Arabic support.
+- Consistent design across application screens.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
-
 - Flutter SDK
 - Dart SDK
-- Android Studio or Xcode
-- A code editor such as VS Code or Android Studio
+- Android Studio or VS Code
+- Xcode (for iOS development)
 
 ### Installation
 
@@ -58,7 +97,7 @@ Make sure you have the following installed:
    cd evently_app
    ```
 
-3. Get the dependencies:
+3. Install dependencies:
 
    ```bash
    flutter pub get
@@ -76,47 +115,13 @@ Make sure you have the following installed:
    flutter run
    ```
 
-## 🎨 Design
-
-Evently uses a consistent design system with:
-
-- Reusable custom widgets.
-- Centralized theme colors and text styles.
-- Light and dark themes.
-- English and Arabic layouts.
-- Consistent UI components across screens.
-
-## 📂 Project Structure
-
-```text
-lib/
-├── core/
-│   ├── fonts/
-│   ├── images/
-│   ├── model/
-│   ├── providers/
-│   ├── shared_widgets/
-│   ├── size/
-│   └── theme/
-│
-├── features/
-│   ├── add_event/
-│   ├── favorite/
-│   ├── home/
-│   ├── profile/
-│   ├── authentication/
-│   └── onboarding/
-│
-└── l10n/
-```
-
 ## 📌 Project Status
 
-Evently is an ongoing Flutter project. Features and improvements are being added as development progresses.
+Evently is an ongoing Flutter project. More features and improvements are planned, including Event Details and Edit Event.
 
 ## 👩‍💻 Developer
 
-Developed with Flutter and Dart.
+Developed using Flutter and Dart.
 
 ---
 

@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final height = context.height;
 
     return Scaffold(
-      appBar: CustomAppBar(),
+      appBar: buildCustomAppBar(context: context),
 
       body: SafeArea(
         child: SingleChildScrollView(

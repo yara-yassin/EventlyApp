@@ -106,7 +106,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
     );
 
     return Scaffold(
-      appBar: CustomAppBar(
+      appBar: buildCustomAppBar(
         leadingWidget: Padding(
           padding: const EdgeInsetsDirectional.only(start: 16, top: 16),
           child: IconButton(
@@ -119,17 +119,19 @@ class _AddEventScreenState extends State<AddEventScreen> {
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(color: colors.outlineVariant, width: 1),
               ),
-              fixedSize: const Size(42, 42),
               padding: EdgeInsets.zero,
             ),
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 20,
-              color: colors.primary,
+              color: themeProvider.isDarkMode
+                  ? colors.onPrimary
+                  : colors.primary,
             ),
           ),
         ),
         titleWidget: Text(localizations.addEvent, style: textTheme.titleMedium),
+        context: context,
       ),
 
       body: SafeArea(
@@ -151,10 +153,9 @@ class _AddEventScreenState extends State<AddEventScreen> {
                     ),
                     fit: BoxFit.fill,
                   ),
-                  radius: 16,
+                  radius: 24,
                   borderWidth: 1,
                 ),
-
                 SizedBox(
                   height: height * 0.05,
                   child: ListView.separated(

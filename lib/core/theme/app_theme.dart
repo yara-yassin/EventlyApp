@@ -48,6 +48,7 @@ class AppTheme {
       backgroundColor: EventlyLightAppColors.backgroundColor,
       foregroundColor: EventlyLightAppColors.mainTextColor,
       elevation: 0,
+      centerTitle: true,
     ),
 
     inputDecorationTheme: InputDecorationTheme(
@@ -112,6 +113,7 @@ class AppTheme {
       backgroundColor: EventlyDarkAppColors.backgroundColor,
       foregroundColor: EventlyDarkAppColors.mainTextColor,
       elevation: 0,
+      centerTitle: true,
     ),
 
     inputDecorationTheme: InputDecorationTheme(

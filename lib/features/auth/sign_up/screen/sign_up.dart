@@ -111,7 +111,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final height = context.height;
 
     return Scaffold(
-      appBar: CustomAppBar(),
+      appBar: buildCustomAppBar(context: context),
 
       body: SafeArea(
         child: SingleChildScrollView(

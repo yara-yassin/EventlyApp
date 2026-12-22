@@ -88,7 +88,11 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
 
-      appBar: CustomAppBar(hasSkip: true, onSkipPressed: skipPages),
+      appBar: buildCustomAppBar(
+        hasSkip: true,
+        onSkipPressed: skipPages,
+        context: context,
+      ),
 
       body: SafeArea(
         child: Padding(

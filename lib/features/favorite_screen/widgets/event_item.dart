@@ -12,7 +12,6 @@ class EventItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var theme = context.appTheme;
     var textTheme = context.textTheme;
     var colors = context.colorScheme;
     var localizations = context.localization;

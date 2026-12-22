@@ -10,9 +10,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var theme = context.appTheme;
-    var colors = context.colorScheme;
-    var localizations = context.localization;
     var height = context.height;
     return Column(
       spacing: height * 0.02,

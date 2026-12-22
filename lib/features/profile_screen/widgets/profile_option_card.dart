@@ -19,7 +19,6 @@ class ProfileOptionCard extends StatelessWidget {
     final colors = context.colorScheme;
     final textTheme = context.textTheme;
 
-    final localizations = context.localization;
 
     return Container(
       decoration: BoxDecoration(

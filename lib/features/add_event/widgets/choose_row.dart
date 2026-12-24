@@ -29,7 +29,6 @@ class ChooseRow extends StatelessWidget {
         Text(eventText, style: textTheme.bodyLarge!.copyWith(fontSize: 16)),
         Spacer(),
         TextButton(
-
           onPressed: textOnPressed,
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,

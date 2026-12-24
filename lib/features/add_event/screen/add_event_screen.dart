@@ -1,15 +1,17 @@
 import 'package:evently_app/core/fonts/font_weights.dart';
 import 'package:evently_app/core/model/category_model.dart';
+import 'package:evently_app/core/model/event_model.dart';
 import 'package:evently_app/core/shared_widgets/container_item/container_item.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/shared_widgets/category_item/custom_category_items.dart';
 import '../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
-import '../../../core/shared_widgets/custom_text_field/custom_text_field.dart';
+import '../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
 import '../../../core/size/app_size.dart';
 import '../widgets/choose_row.dart';
 
@@ -21,9 +23,62 @@ class AddEventScreen extends StatefulWidget {
 }
 
 class _AddEventScreenState extends State<AddEventScreen> {
-  int selectedCategoryIndex = 0;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  int selectedCategoryId = 1;
+
   DateTime? selectedDate;
   TimeOfDay? selectedTime;
+
+  String eventTitle = '';
+  String eventDescription = '';
+
+  bool showDateError = false;
+  bool showTimeError = false;
+
+  void addEvent() {
+    final isFromValid = _formKey.currentState!.validate();
+    final dateIsMissing = selectedDate == null;
+    final timeIsMissing = selectedTime == null;
+
+    setState(() {
+      showDateError = dateIsMissing;
+      showTimeError = timeIsMissing;
+    });
+
+    if (!isFromValid || dateIsMissing || timeIsMissing) return;
+
+    var themeProvider = context.read<ThemeProvider>();
+
+    final List<CategoryModel> categories = CategoryModel.getCategories(
+      context.localization,
+    );
+    final selectedCategory = categories.firstWhere(
+      (category) => category.id == selectedCategoryId,
+    );
+    final eventImage = selectedCategory.getCategoryImage(
+      themeProvider.isDarkMode,
+    );
+
+    final event = EventModel(
+      title: eventTitle.trim(),
+      description: eventDescription.trim(),
+      categoryId: selectedCategoryId,
+      image: eventImage,
+      date: selectedDate!,
+      time: selectedTime!,
+    );
+
+    Navigator.pop(context, event);
+
+    debugPrint('Event before returning:');
+    debugPrint('Title: ${event.title}');
+    debugPrint('Description: ${event.description}');
+    debugPrint('Category ID: ${event.categoryId}');
+    debugPrint('Image: ${event.image}');
+    debugPrint('Date: ${event.date}');
+    debugPrint('Time: ${event.time}');
+  }
 
   Future<void> selectDate() async {
     final DateTime? pickedDate = await showDatePicker(
@@ -36,6 +91,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
     if (pickedDate != null) {
       setState(() {
         selectedDate = pickedDate;
+        showDateError = false;
       });
     }
   }
@@ -48,7 +104,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
       initialTime: selectedTime ?? TimeOfDay.now(),
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context).copyWith(
+          data: context.appTheme.copyWith(
             timePickerTheme: TimePickerThemeData(
               dayPeriodColor: WidgetStateColor.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
@@ -87,22 +143,30 @@ class _AddEventScreenState extends State<AddEventScreen> {
     if (pickedTime != null) {
       setState(() {
         selectedTime = pickedTime;
+        showTimeError = false;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colorScheme;
-    final textTheme = context.textTheme;
-    final localizations = context.localization;
-    final width = context.width;
-    final height = context.height;
+    var colors = context.colorScheme;
+    var textTheme = context.textTheme;
+    var localizations = context.localization;
+    var width = context.width;
+    var height = context.height;
 
-    final themeProvider = context.watch<ThemeProvider>();
+    var themeProvider = context.watch<ThemeProvider>();
+    var localProvider = context.watch<LocaleProvider>();
 
     final List<CategoryModel> categories = CategoryModel.getCategories(
       localizations,
+    );
+    final selectedCategory = categories.firstWhere(
+      (category) => category.id == selectedCategoryId,
+    );
+    final eventImage = selectedCategory.getCategoryImage(
+      themeProvider.isDarkMode,
     );
 
     return Scaffold(
@@ -138,104 +202,138 @@ class _AddEventScreenState extends State<AddEventScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: height * 0.016,
-              children: [
-                ContainerItem(
-                  height: height * 0.25,
-                  verticalPadding: height * 0.01,
-                  image: DecorationImage(
-                    image: AssetImage(
-                      categories[selectedCategoryIndex].getCategoryImage(
-                        themeProvider.isDarkMode,
-                      ),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: height * 0.016,
+                children: [
+                  ContainerItem(
+                    height: height * 0.25,
+                    verticalPadding: height * 0.01,
+                    image: DecorationImage(
+                      image: AssetImage(eventImage),
+                      fit: BoxFit.fill,
                     ),
-                    fit: BoxFit.fill,
+                    radius: 24,
+                    borderWidth: 1,
                   ),
-                  radius: 24,
-                  borderWidth: 1,
-                ),
-                SizedBox(
-                  height: height * 0.05,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: categories.length,
-                    separatorBuilder: (context, index) {
-                      return SizedBox(width: width * 0.02);
+                  SizedBox(
+                    height: height * 0.05,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: categories.length,
+                      separatorBuilder: (context, index) {
+                        return SizedBox(width: width * 0.02);
+                      },
+                      itemBuilder: (context, index) {
+                        return CustomCategoryItem(
+                          category: categories[index],
+                          isSelected:
+                              categories[index].id == selectedCategoryId,
+                          onTap: () {
+                            setState(() {
+                              selectedCategoryId = categories[index].id;
+                            });
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  Text(
+                    localizations.title,
+                    style: textTheme.bodyLarge!.copyWith(fontSize: 16),
+                  ),
+                  CustomTextFormField(
+                    validator: (text) {
+                      if (text == null || text.trim().isEmpty) {
+                        return "Please Enter Event Title";
+                      }
+                      return null;
                     },
-                    itemBuilder: (context, index) {
-                      return CustomCategoryItem(
-                        category: categories[index],
-                        isSelected: selectedCategoryIndex == index,
-                        onTap: () {
-                          setState(() {
-                            selectedCategoryIndex = index;
-                          });
-                        },
-                      );
+                    onChanged: (text) {
+                      eventTitle = text;
                     },
+                    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+                    hintText: localizations.eventTitle,
+                    fillColor: colors.surface,
+                    focusedBorderColor: colors.primary,
+                    hintStyle: textTheme.bodyMedium!.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeightHelper.regular,
+                    ),
+                    borderColor: colors.outlineVariant,
                   ),
-                ),
-                Text(
-                  localizations.title,
-                  style: textTheme.bodyLarge!.copyWith(fontSize: 16),
-                ),
-                CustomTextField(
-                  hintText: localizations.eventTitle,
-                  fillColor: colors.surface,
-                  focusedBorderColor: colors.primary,
-                  hintStyle: textTheme.bodyMedium!.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeightHelper.regular,
+                  Text(
+                    localizations.description,
+                    style: textTheme.bodyLarge!.copyWith(fontSize: 16),
                   ),
-                  borderColor: colors.outlineVariant,
-                ),
-                Text(
-                  localizations.description,
-                  style: textTheme.bodyLarge!.copyWith(fontSize: 16),
-                ),
-                CustomTextField(
-                  hintText: "${localizations.eventDescription} ...",
-                  fillColor: colors.surface,
-                  focusedBorderColor: colors.primary,
-                  hintStyle: textTheme.bodyMedium!.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontWeight: FontWeightHelper.regular,
+                  CustomTextFormField(
+                    onChanged: (text) {
+                      eventDescription = text;
+                    },
+                    validator: (text) {
+                      if (text == null || text.trim().isEmpty) {
+                        return "Please Enter Event Description";
+                      }
+                      return null;
+                    },
+                    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+                    hintText: "${localizations.eventDescription} ...",
+                    fillColor: colors.surface,
+                    focusedBorderColor: colors.primary,
+                    hintStyle: textTheme.bodyMedium!.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeightHelper.regular,
+                    ),
+                    borderColor: colors.outlineVariant,
+                    maxLines: 7,
                   ),
-                  borderColor: colors.outlineVariant,
-                  maxLines: 7,
-                ),
-                ChooseRow(
-                  icon: Icons.calendar_month_outlined,
-                  eventText: localizations.eventDate,
-                  chooseText: selectedDate == null
-                      ? localizations.chooseDate
-                      : DateFormat(
-                          'EEE, dd MMM yyyy',
-                          'en',
-                        ).format(selectedDate!),
-                  textOnPressed: selectDate,
-                ),
-                ChooseRow(
-                  icon: Icons.watch_later_outlined,
-                  eventText: localizations.eventTime,
-                  chooseText: selectedTime == null
-                      ? localizations.chooseTime
-                      : selectedTime!.format(context),
-                  textOnPressed: selectTime,
-                ),
-                SizedBox(height: height * 0.02),
-                CustomElevatedButton(
-                  text: localizations.addEvent,
-                  onButtonPressed: () {},
-                  height: height,
-                  colorTheme: colors,
-                  textTheme: textTheme,
-                  radius: 16,
-                ),
-              ],
+                  ChooseRow(
+                    icon: Icons.calendar_month_outlined,
+                    eventText: localizations.eventDate,
+                    chooseText: selectedDate == null
+                        ? localizations.chooseDate
+                        : DateFormat(
+                            'MMM dd, yyyy',
+                            localProvider.languageCode,
+                          ).format(selectedDate!),
+                    textOnPressed: selectDate,
+                  ),
+                  Visibility(
+                    visible: showDateError,
+                    child: Text(
+                      'Please enter event date',
+                      style: textTheme.bodySmall!.copyWith(color: colors.error),
+                    ),
+                  ),
+                  ChooseRow(
+                    icon: Icons.watch_later_outlined,
+                    eventText: localizations.eventTime,
+                    chooseText: selectedTime == null
+                        ? localizations.chooseTime
+                        : selectedTime!.format(context),
+                    textOnPressed: selectTime,
+                  ),
+                  Visibility(
+                    visible: showTimeError,
+                    child: Text(
+                      'Please enter event time',
+                      style: textTheme.bodySmall!.copyWith(color: colors.error),
+                    ),
+                  ),
+                  SizedBox(height: height * 0.02),
+                  CustomElevatedButton(
+                    text: localizations.addEvent,
+                    onButtonPressed: addEvent,
+                    height: height,
+                    colorTheme: colors,
+                    textTheme: textTheme,
+                    radius: 16,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

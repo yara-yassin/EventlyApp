@@ -1,6 +1,7 @@
 import 'package:evently_app/core/fonts/font_weights.dart';
 import 'package:evently_app/core/model/category_model.dart';
 import 'package:evently_app/core/model/event_model.dart';
+import 'package:evently_app/core/routes/app_routes.dart';
 import 'package:evently_app/core/shared_widgets/container_item/container_item.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -27,12 +28,11 @@ class _AddEventScreenState extends State<AddEventScreen> {
 
   int selectedCategoryId = 1;
 
-  DateTime? selectedDate;
-  TimeOfDay? selectedTime;
-
   String eventTitle = '';
   String eventDescription = '';
 
+  DateTime? selectedDate;
+  TimeOfDay? selectedTime;
   bool showDateError = false;
   bool showTimeError = false;
 
@@ -40,7 +40,6 @@ class _AddEventScreenState extends State<AddEventScreen> {
     final isFromValid = _formKey.currentState!.validate();
     final dateIsMissing = selectedDate == null;
     final timeIsMissing = selectedTime == null;
-
     setState(() {
       showDateError = dateIsMissing;
       showTimeError = timeIsMissing;
@@ -59,7 +58,6 @@ class _AddEventScreenState extends State<AddEventScreen> {
     final eventImage = selectedCategory.getCategoryImage(
       themeProvider.isDarkMode,
     );
-
     final event = EventModel(
       title: eventTitle.trim(),
       description: eventDescription.trim(),
@@ -68,8 +66,8 @@ class _AddEventScreenState extends State<AddEventScreen> {
       date: selectedDate!,
       time: selectedTime!,
     );
-
-    Navigator.pop(context, event);
+    Navigator.of(context)
+        .pushNamed(EvenlyAppRoutes.screenTabsRouteName, arguments: event);
 
     debugPrint('Event before returning:');
     debugPrint('Title: ${event.title}');
@@ -301,11 +299,14 @@ class _AddEventScreenState extends State<AddEventScreen> {
                           ).format(selectedDate!),
                     textOnPressed: selectDate,
                   ),
-                  Visibility(
-                    visible: showDateError,
-                    child: Text(
-                      'Please enter event date',
-                      style: textTheme.bodySmall!.copyWith(color: colors.error),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 35),
+                    child: Visibility(
+                      visible: showDateError,
+                      child: Text(
+                        'Please Enter Event Date',
+                        style: textTheme.bodySmall!.copyWith(color: colors.error),
+                      ),
                     ),
                   ),
                   ChooseRow(
@@ -316,11 +317,14 @@ class _AddEventScreenState extends State<AddEventScreen> {
                         : selectedTime!.format(context),
                     textOnPressed: selectTime,
                   ),
-                  Visibility(
-                    visible: showTimeError,
-                    child: Text(
-                      'Please enter event time',
-                      style: textTheme.bodySmall!.copyWith(color: colors.error),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 35),
+                    child: Visibility(
+                      visible: showTimeError,
+                      child: Text(
+                        'Please Enter Event Time',
+                        style: textTheme.bodySmall!.copyWith(color: colors.error),
+                      ),
                     ),
                   ),
                   SizedBox(height: height * 0.02),

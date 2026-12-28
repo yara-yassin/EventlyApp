@@ -2,7 +2,9 @@ import 'package:evently_app/core/routes/app_routes.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
 import '../../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
@@ -23,13 +25,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController(text: "1234Ya@#");
+  final confirmPasswordController = TextEditingController();
 
   bool isPasswordHidden = true;
   bool isConfirmPasswordHidden = true;
 
   bool isLoading = false;
-
+  bool isGoogleLoading = false;
   String? validateName(String? value) {
     final localizations = AppLocalizations.of(context)!;
 
@@ -112,6 +114,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> signUp() async {
+    if (isLoading || isGoogleLoading) return;
     if (!(formKey.currentState?.validate() ?? false)) {
       return;
     }
@@ -141,9 +144,71 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
       if (!mounted) return;
 
-      showMessage(message: context.localization.unexpectedError);
+      showMessage(
+        message: context.localization.unexpectedError,
+        backgroundColor: context.colorScheme.error,
+      );
     } finally {
       setLoading(false);
+    }
+  }
+
+  Future<void> signInWithGoogle() async {
+    if (isLoading || isGoogleLoading) return;
+
+    setState(() {
+      isGoogleLoading = true;
+    });
+
+    try {
+      final credential = await GoogleAuthService.signInWithGoogle();
+
+      debugPrint('Google User ID: ${credential.user?.uid}');
+      debugPrint('Google Email: ${credential.user?.email}');
+
+      if (!mounted) return;
+
+      showMessage(message: context.localization.loginSuccessfully);
+
+      Navigator.of(context)
+          .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return;
+      }
+
+      debugPrint('Google Sign In Error: ${e.code}');
+
+      if (!mounted) return;
+
+      showMessage(
+        message: context.localization.unexpectedError,
+        backgroundColor: context.colorScheme.error,
+      );
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Firebase Auth Error: ${e.code}');
+
+      if (!mounted) return;
+
+      showMessage(
+        message: FirebaseAuthErrorHandler.handle(e, context.localization),
+        backgroundColor: context.colorScheme.error,
+      );
+    } catch (e) {
+      debugPrint('Google Sign In Error: $e');
+
+      if (!mounted) return;
+
+      showMessage(
+        message: context.localization.unexpectedError,
+        backgroundColor: context.colorScheme.error,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isGoogleLoading = false;
+        });
+      }
     }
   }
 
@@ -344,11 +409,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 // Google Button
                 CustomElevatedButton(
                   text: localizations.signUpWithGoogle,
-                  onButtonPressed: () {},
+                  onButtonPressed: (isLoading || isGoogleLoading)
+                      ? null
+                      : signInWithGoogle,
                   height: height,
                   colorTheme: colors,
                   textTheme: textTheme,
                   isOutlined: true,
+                  isLoading: isGoogleLoading,
                 ),
               ],
             ),

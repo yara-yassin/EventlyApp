@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/google_auth_service.dart';
 import '../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../core/size/app_size.dart';
 import '../../../core/utils/firebase_auth_error_handler.dart';
@@ -29,37 +30,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isDarkMode = context.watch<ThemeProvider>().isDarkMode;
     final localeProvider = context.watch<LocaleProvider>();
 
+    void showMessage({required String message, Color? backgroundColor}) {
+      CustomFlutterToast.show(
+        message: message,
+        context: context,
+        backgroundColor: backgroundColor,
+      );
+    }
+
     Future<void> logout() async {
       try {
-        await FirebaseAuth.instance.signOut();
+        await GoogleAuthService.signOut();
 
-        if (!mounted) return;
+        if (!context.mounted) return;
 
-        CustomFlutterToast.show(
-          message: context.localization.logoutSuccessfully,
-          context: context,
-        );
+        showMessage(message: context.localization.logoutSuccessfully);
 
         Navigator.of(context).pushNamedAndRemoveUntil(
           EvenlyAppRoutes.loginScreenRouteName,
           (route) => false,
         );
       } on FirebaseAuthException catch (e) {
-        if (!mounted) return;
+        if (!context.mounted) return;
 
-        CustomFlutterToast.show(
+        showMessage(
           message: FirebaseAuthErrorHandler.handle(e, context.localization),
-          context: context,
+          backgroundColor: context.colorScheme.error,
         );
       } catch (e) {
         debugPrint('Logout Error: $e');
 
-        if (!mounted) return;
+        if (!context.mounted) return;
 
-        CustomFlutterToast.show(
-          message: context.localization.unexpectedError,
-          context: context,
-        );
+        showMessage(message: context.localization.unexpectedError);
       }
     }
 

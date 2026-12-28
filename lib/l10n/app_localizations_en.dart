@@ -224,4 +224,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventDetails => 'Event details';
+
+  @override
+  String get emailAlreadyInUse =>
+      'This email is already registered. Please use another email.';
+
+  @override
+  String get weakPassword =>
+      'Your password is too weak. Please choose a stronger password.';
+
+  @override
+  String get emailPasswordNotEnabled =>
+      'Email and password sign-in is not enabled.';
+
+  @override
+  String get networkRequestFailed =>
+      'No internet connection. Please check your connection and try again.';
+
+  @override
+  String get tooManyRequests => 'Too many attempts. Please try again later.';
+
+  @override
+  String get userDisabled =>
+      'This account has been disabled. Please contact support.';
+
+  @override
+  String get userNotFound => 'No account found with this email.';
+
+  @override
+  String get wrongPassword => 'Incorrect password. Please try again.';
+
+  @override
+  String get invalidCredential => 'The email or password is incorrect.';
+
+  @override
+  String get accountExistsWithDifferentCredential =>
+      'An account already exists with this email using a different sign-in method.';
+
+  @override
+  String get credentialAlreadyInUse =>
+      'This sign-in credential is already associated with another account.';
+
+  @override
+  String get requiresRecentLogin =>
+      'Please sign in again to complete this action.';
+
+  @override
+  String get providerAlreadyLinked =>
+      'This sign-in method is already linked to your account.';
+
+  @override
+  String get noSuchProvider =>
+      'This sign-in method is not linked to your account.';
+
+  @override
+  String get userTokenExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get invalidVerificationCode => 'The verification code is invalid.';
+
+  @override
+  String get invalidVerificationId =>
+      'The verification request is invalid. Please try again.';
+
+  @override
+  String get appNotAuthorized =>
+      'This app is not authorized to use Firebase Authentication.';
+
+  @override
+  String get firebaseInternalError =>
+      'Something went wrong with authentication. Please try again.';
+
+  @override
+  String get unexpectedError => 'Something went wrong. Please try again later.';
+
+  @override
+  String get userRegisteredSuccessfully =>
+      'Your account has been created successfully.';
+
+  @override
+  String get loginSuccessfully => 'Logged in successfully.';
+
+  @override
+  String get logoutSuccessfully => 'Logged out successfully.';
 }

@@ -1,10 +1,13 @@
 import 'package:evently_app/core/routes/app_routes.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
+import '../../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
 import '../../../../core/size/app_size.dart';
+import '../../../../core/utils/firebase_auth_error_handler.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,10 +20,11 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
 
-  final emailController = TextEditingController(text: "y@gmail.com");
-  final passwordController = TextEditingController(text: "1@#aT");
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   bool isPasswordHidden = true;
+  bool isLoading = false;
 
   String? validateEmail(String? value) {
     final localizations = AppLocalizations.of(context)!;
@@ -46,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     final passwordRegex = RegExp(
-      r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).+$',
+      r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[_$@#!])[A-Za-z\d_$@#!]{8,}$',
     );
 
     if (!passwordRegex.hasMatch(value)) {
@@ -56,10 +60,64 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  void login() {
-    if (formKey.currentState!.validate()) {
+  void setLoading(bool value) {
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = value;
+    });
+  }
+
+  void showMessage({required String message, Color? backgroundColor}) {
+    CustomFlutterToast.show(
+      message: message,
+      context: context,
+      backgroundColor: backgroundColor,
+    );
+  }
+
+  Future<UserCredential> loginUser() {
+    return FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: emailController.text.trim(),
+      password: passwordController.text,
+    );
+  }
+
+  Future<void> login() async {
+    if (isLoading) return;
+
+    if (!(formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      final credential = await loginUser();
+
+      debugPrint('User ID: ${credential.user?.uid}');
+
+      if (!mounted) return;
+
+      showMessage(message: context.localization.loginSuccessfully);
+
       Navigator.of(context)
           .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      showMessage(
+        message: FirebaseAuthErrorHandler.handle(e, context.localization),
+        backgroundColor: context.colorScheme.error,
+      );
+    } catch (e) {
+      debugPrint('Login Error: $e');
+
+      if (!mounted) return;
+
+      showMessage(message: context.localization.unexpectedError);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -106,6 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 CustomTextFormField(
                   controller: emailController,
                   hintText: localizations.emailAddress,
+                  keyboardType: TextInputType.emailAddress,
                   validator: validateEmail,
                   prefixIcon: Icon(Icons.mail_outline, color: colors.outline),
                   fillColor: colors.surface,
@@ -161,10 +220,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 // Login Button
                 CustomElevatedButton(
                   text: localizations.login,
-                  onButtonPressed: login,
+                  onButtonPressed: isLoading ? null : login,
                   height: height,
                   colorTheme: colors,
                   textTheme: textTheme,
+                  isLoading: isLoading,
                 ),
 
                 const SizedBox(height: 36),

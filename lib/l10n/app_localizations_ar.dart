@@ -223,4 +223,87 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventDetails => 'تفاصيل الحدث';
+
+  @override
+  String get emailAlreadyInUse =>
+      'هذا البريد الإلكتروني مسجل بالفعل. يرجى استخدام بريد إلكتروني آخر.';
+
+  @override
+  String get weakPassword =>
+      'كلمة المرور ضعيفة جدًا. يرجى اختيار كلمة مرور أقوى.';
+
+  @override
+  String get emailPasswordNotEnabled =>
+      'تسجيل الدخول باستخدام البريد الإلكتروني وكلمة المرور غير مفعل.';
+
+  @override
+  String get networkRequestFailed =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get tooManyRequests =>
+      'لقد تجاوزت عدد المحاولات المسموح بها. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get userDisabled => 'تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.';
+
+  @override
+  String get userNotFound => 'لا يوجد حساب مرتبط بهذا البريد الإلكتروني.';
+
+  @override
+  String get wrongPassword => 'كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get invalidCredential => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get accountExistsWithDifferentCredential =>
+      'يوجد حساب بهذا البريد الإلكتروني باستخدام طريقة تسجيل دخول مختلفة.';
+
+  @override
+  String get credentialAlreadyInUse =>
+      'بيانات تسجيل الدخول هذه مرتبطة بالفعل بحساب آخر.';
+
+  @override
+  String get requiresRecentLogin =>
+      'يرجى تسجيل الدخول مرة أخرى لإتمام هذه العملية.';
+
+  @override
+  String get providerAlreadyLinked =>
+      'طريقة تسجيل الدخول هذه مرتبطة بالفعل بحسابك.';
+
+  @override
+  String get noSuchProvider => 'طريقة تسجيل الدخول هذه غير مرتبطة بحسابك.';
+
+  @override
+  String get userTokenExpired =>
+      'انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get invalidVerificationCode => 'رمز التحقق غير صحيح.';
+
+  @override
+  String get invalidVerificationId =>
+      'طلب التحقق غير صالح. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get appNotAuthorized =>
+      'هذا التطبيق غير مصرح له باستخدام Firebase Authentication.';
+
+  @override
+  String get firebaseInternalError =>
+      'حدث خطأ أثناء المصادقة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get unexpectedError =>
+      'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا.';
+
+  @override
+  String get userRegisteredSuccessfully => 'تم إنشاء حسابك بنجاح.';
+
+  @override
+  String get loginSuccessfully => 'تم تسجيل الدخول بنجاح.';
+
+  @override
+  String get logoutSuccessfully => 'تم تسجيل الخروج بنجاح.';
 }

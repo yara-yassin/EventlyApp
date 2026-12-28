@@ -11,6 +11,7 @@ class CustomElevatedButton extends StatelessWidget {
   final OnPressed onButtonPressed;
   final bool isOutlined;
   final double? radius;
+  final bool? isLoading;
   const CustomElevatedButton({
     super.key,
     required this.height,
@@ -20,6 +21,7 @@ class CustomElevatedButton extends StatelessWidget {
     required this.onButtonPressed,
     this.isOutlined = false,
     this.radius,
+    this.isLoading,
   });
 
   @override
@@ -47,7 +49,16 @@ class CustomElevatedButton extends StatelessWidget {
               : BorderSide.none,
         ),
 
-        child: isOutlined
+        child: isLoading ?? false
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : isOutlined
             ? Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 12,

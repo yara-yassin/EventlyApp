@@ -1,5 +1,6 @@
 import 'package:evently_app/features/add_event/screen/add_event_screen.dart';
 import 'package:evently_app/features/auth/sign_up/screen/sign_up.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,10 +15,12 @@ import 'features/onboarding/screens/introduction_screen.dart';
 import 'features/onboarding/screens/onboarding_screen_1.dart';
 import 'features/profile_screen/screen/profile_screen.dart';
 import 'features/tabs/screen/screen_tabs.dart';
+import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final themeProvider = ThemeProvider();
   final localeProvider = LocaleProvider();
@@ -57,7 +60,7 @@ class MyApp extends StatelessWidget {
 
       supportedLocales: AppLocalizations.supportedLocales,
 
-      initialRoute: EvenlyAppRoutes.onboarding1RouteName,
+      initialRoute: EvenlyAppRoutes.loginScreenRouteName,
 
       routes: {
         EvenlyAppRoutes.onboarding1RouteName: (context) => OnboardingScreen1(),

@@ -517,6 +517,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Event details'**
   String get eventDetails;
+
+  /// No description provided for @emailAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Please use another email.'**
+  String get emailAlreadyInUse;
+
+  /// No description provided for @weakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is too weak. Please choose a stronger password.'**
+  String get weakPassword;
+
+  /// No description provided for @emailPasswordNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Email and password sign-in is not enabled.'**
+  String get emailPasswordNotEnabled;
+
+  /// No description provided for @networkRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your connection and try again.'**
+  String get networkRequestFailed;
+
+  /// No description provided for @tooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again later.'**
+  String get tooManyRequests;
+
+  /// No description provided for @userDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled. Please contact support.'**
+  String get userDisabled;
+
+  /// No description provided for @userNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account found with this email.'**
+  String get userNotFound;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password. Please try again.'**
+  String get wrongPassword;
+
+  /// No description provided for @invalidCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
+  String get invalidCredential;
+
+  /// No description provided for @accountExistsWithDifferentCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email using a different sign-in method.'**
+  String get accountExistsWithDifferentCredential;
+
+  /// No description provided for @credentialAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in credential is already associated with another account.'**
+  String get credentialAlreadyInUse;
+
+  /// No description provided for @requiresRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to complete this action.'**
+  String get requiresRecentLogin;
+
+  /// No description provided for @providerAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is already linked to your account.'**
+  String get providerAlreadyLinked;
+
+  /// No description provided for @noSuchProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is not linked to your account.'**
+  String get noSuchProvider;
+
+  /// No description provided for @userTokenExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get userTokenExpired;
+
+  /// No description provided for @invalidVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The verification code is invalid.'**
+  String get invalidVerificationCode;
+
+  /// No description provided for @invalidVerificationId.
+  ///
+  /// In en, this message translates to:
+  /// **'The verification request is invalid. Please try again.'**
+  String get invalidVerificationId;
+
+  /// No description provided for @appNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is not authorized to use Firebase Authentication.'**
+  String get appNotAuthorized;
+
+  /// No description provided for @firebaseInternalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with authentication. Please try again.'**
+  String get firebaseInternalError;
+
+  /// No description provided for @unexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again later.'**
+  String get unexpectedError;
+
+  /// No description provided for @userRegisteredSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been created successfully.'**
+  String get userRegisteredSuccessfully;
+
+  /// No description provided for @loginSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in successfully.'**
+  String get loginSuccessfully;
+
+  /// No description provided for @logoutSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out successfully.'**
+  String get logoutSuccessfully;
 }
 
 class _AppLocalizationsDelegate

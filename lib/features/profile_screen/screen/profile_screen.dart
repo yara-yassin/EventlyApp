@@ -1,19 +1,25 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
+import '../../../core/routes/app_routes.dart';
+import '../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../core/size/app_size.dart';
+import '../../../core/utils/firebase_auth_error_handler.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/language_item.dart';
 import '../widgets/profile_option_card.dart';
 
-class ProfileScreen extends StatelessWidget {
-  final VoidCallback? onLogout;
-  final VoidCallback? onAddEvent;
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
 
-  const ProfileScreen({super.key, this.onLogout, this.onAddEvent});
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
 
+class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
@@ -22,6 +28,86 @@ class ProfileScreen extends StatelessWidget {
 
     final isDarkMode = context.watch<ThemeProvider>().isDarkMode;
     final localeProvider = context.watch<LocaleProvider>();
+
+    Future<void> logout() async {
+      try {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        CustomFlutterToast.show(
+          message: context.localization.logoutSuccessfully,
+          context: context,
+        );
+
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          EvenlyAppRoutes.loginScreenRouteName,
+          (route) => false,
+        );
+      } on FirebaseAuthException catch (e) {
+        if (!mounted) return;
+
+        CustomFlutterToast.show(
+          message: FirebaseAuthErrorHandler.handle(e, context.localization),
+          context: context,
+        );
+      } catch (e) {
+        debugPrint('Logout Error: $e');
+
+        if (!mounted) return;
+
+        CustomFlutterToast.show(
+          message: context.localization.unexpectedError,
+          context: context,
+        );
+      }
+    }
+
+    // Logout Dialog
+    void showLogoutDialog(
+      BuildContext context,
+      AppLocalizations localizations,
+    ) {
+      final colors = context.colorScheme;
+      final textTheme = context.textTheme;
+
+      showDialog(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: colors.surface,
+            title: Text(
+              localizations.logout,
+              style: textTheme.titleLarge?.copyWith(color: colors.onSurface),
+            ),
+            content: Text(
+              localizations.logoutConfirmation,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: Text(
+                  localizations.cancel,
+                  style: TextStyle(color: colors.primary),
+                ),
+              ),
+              TextButton(
+                onPressed: logout,
+                child: Text(
+                  localizations.confirm,
+                  style: TextStyle(color: colors.error),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
 
     return Column(
       children: [
@@ -147,52 +233,6 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-
-  // Logout Dialog
-  void showLogoutDialog(BuildContext context, AppLocalizations localizations) {
-    final colors = context.colorScheme;
-    final textTheme = context.textTheme;
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: colors.surface,
-          title: Text(
-            localizations.logout,
-            style: textTheme.titleLarge?.copyWith(color: colors.onSurface),
-          ),
-          content: Text(
-            localizations.logoutConfirmation,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: Text(
-                localizations.cancel,
-                style: TextStyle(color: colors.primary),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                onLogout?.call();
-              },
-              child: Text(
-                localizations.confirm,
-                style: TextStyle(color: colors.error),
-              ),
-            ),
-          ],
         );
       },
     );

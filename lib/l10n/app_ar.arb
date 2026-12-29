@@ -92,5 +92,6 @@
   "unexpectedError": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا.",
   "userRegisteredSuccessfully": "تم إنشاء حسابك بنجاح.",
   "loginSuccessfully": "تم تسجيل الدخول بنجاح.",
-  "logoutSuccessfully": "تم تسجيل الخروج بنجاح."
+  "logoutSuccessfully": "تم تسجيل الخروج بنجاح.",
+  "noEvents": "لا فاعليات للعرض"
 }

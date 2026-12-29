@@ -29,23 +29,23 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     return Column(
       spacing: height * 0.02,
       children: [
-        CustomTextField(
-          controller: searchController,
-          fillColor: colors.surface,
-          borderColor: colors.outlineVariant,
-          hintText: localizations.searchForEvent,
-          hintStyle: theme.inputDecorationTheme.hintStyle,
-          suffixIcon: Icon(Icons.search_outlined, color: colors.outline),
-          focusedBorderColor: colors.primary,
-        ),
-        Expanded(
-          child: ListView.separated(
-            itemBuilder: (context, index) => EventItem(),
-            separatorBuilder: (context, index) =>
-                SizedBox(height: height * 0.02),
-            itemCount: 5,
-          ),
-        ),
+        // CustomTextField(
+        //   controller: searchController,
+        //   fillColor: colors.surface,
+        //   borderColor: colors.outlineVariant,
+        //   hintText: localizations.searchForEvent,
+        //   hintStyle: theme.inputDecorationTheme.hintStyle,
+        //   suffixIcon: Icon(Icons.search_outlined, color: colors.outline),
+        //   focusedBorderColor: colors.primary,
+        // ),
+        // Expanded(
+        //   child: ListView.separated(
+        //     itemBuilder: (context, index) => EventItem(),
+        //     separatorBuilder: (context, index) =>
+        //         SizedBox(height: height * 0.02),
+        //     itemCount: 5,
+        //   ),
+        // ),
       ],
     );
   }

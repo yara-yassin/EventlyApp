@@ -48,6 +48,7 @@ dependencies:
   fluttertoast: ^10.0.3
   cloud_firestore: ^7.3.0
   google_sign_in: ^7.2.0
+  lottie:
 dev_dependencies:
   flutter_test:
     sdk: flutter

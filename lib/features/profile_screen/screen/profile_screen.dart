@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/handlers/firebase_auth_error_handler.dart';
+import '../../../core/providers/event_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/providers/user_provider.dart';
@@ -48,7 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         // Clear current user data
         context.read<UserProvider>().clearUser();
-
+        context.read<EventProvider>().clearEvents();
         showMessage(message: context.localization.logoutSuccessfully);
 
         Navigator.of(context).pushNamedAndRemoveUntil(

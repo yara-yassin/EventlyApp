@@ -92,5 +92,6 @@
   "unexpectedError": "Something went wrong. Please try again later.",
   "userRegisteredSuccessfully": "Your account has been created successfully.",
   "loginSuccessfully": "Logged in successfully.",
-  "logoutSuccessfully": "Logged out successfully."
+  "logoutSuccessfully": "Logged out successfully.",
+  "noEvents": "No Events to Display"
 }

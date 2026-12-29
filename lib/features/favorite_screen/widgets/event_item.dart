@@ -1,36 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/fonts/font_weights.dart';
-import '../../../core/images/app_images.dart';
+import '../../../core/model/category_model.dart';
+import '../../../core/model/event_model.dart';
+import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/shared_widgets/container_item/container_item.dart';
 import '../../../core/size/app_size.dart';
 
 class EventItem extends StatelessWidget {
-  const EventItem({super.key});
+  final EventModel event;
+
+  const EventItem({super.key, required this.event});
 
   @override
   Widget build(BuildContext context) {
     var textTheme = context.textTheme;
     var colors = context.colorScheme;
-    var localizations = context.localization;
     var height = context.height;
     var width = context.width;
+    var localProvider = context.watch<LocaleProvider>();
+    final categories = CategoryModel.getAllCategories(context.localization);
     final themeProvider = context.watch<ThemeProvider>();
+    final category = categories.firstWhere(
+      (category) => category.id == event.categoryId,
+    );
+
+    final eventImage = category.getCategoryImage(themeProvider.isDarkMode);
     return ContainerItem(
       height: height * 0.25,
       horizontalPadding: width * 0.02,
       verticalPadding: height * 0.01,
       radius: 16,
-      image: DecorationImage(
-        image: AssetImage(
-          themeProvider.isDarkMode
-              ? EvenlyAppImages.meetingDark
-              : EvenlyAppImages.meetingLight,
-        ),
-        fit: BoxFit.fill,
-      ),
+      image: DecorationImage(image: AssetImage(eventImage), fit: BoxFit.fill),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -39,9 +43,14 @@ class EventItem extends StatelessWidget {
             horizontalPadding: width * 0.02,
             verticalPadding: height * 0.01,
             child: Text(
-              "21 Jan",
+              event.date == null
+                  ? ''
+                  : DateFormat(
+                      'dd MMM',
+                      localProvider.languageCode,
+                    ).format(event.date!),
               style: textTheme.bodyMedium!.copyWith(
-                color: context.colorScheme.primary,
+                color: colors.primary,
                 fontWeight: FontWeightHelper.bold,
               ),
             ),
@@ -53,7 +62,7 @@ class EventItem extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    localizations.meetingDescription,
+                    event.title ?? '',
                     style: textTheme.bodySmall!.copyWith(
                       color: colors.onSurface,
                     ),

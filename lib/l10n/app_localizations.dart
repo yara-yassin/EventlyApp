@@ -655,6 +655,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logged out successfully.'**
   String get logoutSuccessfully;
+
+  /// No description provided for @noEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No Events to Display'**
+  String get noEvents;
 }
 
 class _AppLocalizationsDelegate

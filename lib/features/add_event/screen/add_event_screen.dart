@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/model/event_model.dart';
+import '../../../core/providers/event_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
 import '../../../core/providers/user_provider.dart';
@@ -102,6 +103,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
       await FirebaseUtils.addEventInFirestore(event);
 
       if (!mounted) return;
+      context.read<EventProvider>().addEvent(event);
 
       showMessage(message: 'Event added successfully');
 

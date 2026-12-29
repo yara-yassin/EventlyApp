@@ -306,4 +306,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logoutSuccessfully => 'تم تسجيل الخروج بنجاح.';
+
+  @override
+  String get noEvents => 'لا فاعليات للعرض';
 }

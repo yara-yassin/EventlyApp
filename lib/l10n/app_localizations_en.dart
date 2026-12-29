@@ -308,4 +308,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutSuccessfully => 'Logged out successfully.';
+
+  @override
+  String get noEvents => 'No Events to Display';
 }

@@ -1,3 +1,4 @@
+import 'package:evently_app/core/providers/event_provider.dart';
 import 'package:evently_app/core/providers/user_provider.dart';
 import 'package:evently_app/features/add_event/screen/add_event_screen.dart';
 import 'package:evently_app/features/auth/sign_up/screen/sign_up.dart';
@@ -26,6 +27,7 @@ void main() async {
   final themeProvider = ThemeProvider();
   final localeProvider = LocaleProvider();
   final userProvider = UserProvider();
+  final eventProvider = EventProvider();
 
   await themeProvider.loadTheme();
   await localeProvider.loadLocale();
@@ -36,6 +38,7 @@ void main() async {
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider.value(value: localeProvider),
         ChangeNotifierProvider.value(value: userProvider),
+        ChangeNotifierProvider.value(value: eventProvider),
       ],
       child: MyApp(),
     ),

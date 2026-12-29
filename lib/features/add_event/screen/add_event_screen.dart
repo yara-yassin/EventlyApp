@@ -1,19 +1,21 @@
 import 'package:evently_app/core/fonts/font_weights.dart';
 import 'package:evently_app/core/model/category_model.dart';
-import 'package:evently_app/core/model/event_model.dart';
-import 'package:evently_app/core/routes/app_routes.dart';
 import 'package:evently_app/core/shared_widgets/container_item/container_item.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/model/event_model.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
+import '../../../core/providers/user_provider.dart';
 import '../../../core/shared_widgets/category_item/custom_category_items.dart';
 import '../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
 import '../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
 import '../../../core/size/app_size.dart';
+import '../../../core/utils/firebase_utils.dart';
 import '../widgets/choose_row.dart';
 
 class AddEventScreen extends StatefulWidget {
@@ -36,7 +38,26 @@ class _AddEventScreenState extends State<AddEventScreen> {
   bool showDateError = false;
   bool showTimeError = false;
 
-  void addEvent() {
+  bool isLoading = false;
+
+  //todo: Flutter Toast:
+  void showMessage({
+    required String message,
+    Color? backgroundColor,
+    Color? textColor,
+    ToastGravity? gravity,
+    Toast? length,
+  }) {
+    Fluttertoast.showToast(
+      msg: message,
+      backgroundColor: backgroundColor ?? context.colorScheme.primary,
+      textColor: textColor ?? context.colorScheme.onPrimary,
+      gravity: gravity ?? ToastGravity.BOTTOM,
+      toastLength: length ?? Toast.LENGTH_SHORT,
+    );
+  }
+
+  void addEvent() async {
     final isFromValid = _formKey.currentState!.validate();
     final dateIsMissing = selectedDate == null;
     final timeIsMissing = selectedTime == null;
@@ -46,36 +67,58 @@ class _AddEventScreenState extends State<AddEventScreen> {
     });
 
     if (!isFromValid || dateIsMissing || timeIsMissing) return;
+    if (isLoading) return;
 
-    var themeProvider = context.read<ThemeProvider>();
+    final currentUser = context.read<UserProvider>().currentUser;
 
-    final List<CategoryModel> categories = CategoryModel.getCategories(
-      context.localization,
-    );
-    final selectedCategory = categories.firstWhere(
-      (category) => category.id == selectedCategoryId,
-    );
-    final eventImage = selectedCategory.getCategoryImage(
-      themeProvider.isDarkMode,
-    );
-    final event = EventModel(
-      title: eventTitle.trim(),
-      description: eventDescription.trim(),
-      categoryId: selectedCategoryId,
-      image: eventImage,
-      date: selectedDate!,
-      time: selectedTime!,
-    );
-    Navigator.of(context)
-        .pushNamed(EvenlyAppRoutes.screenTabsRouteName, arguments: event);
+    if (currentUser?.id == null) {
+      debugPrint('Error: No logged-in user found');
+      return;
+    }
 
-    debugPrint('Event before returning:');
-    debugPrint('Title: ${event.title}');
-    debugPrint('Description: ${event.description}');
-    debugPrint('Category ID: ${event.categoryId}');
-    debugPrint('Image: ${event.image}');
-    debugPrint('Date: ${event.date}');
-    debugPrint('Time: ${event.time}');
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      var themeProvider = context.read<ThemeProvider>();
+      final categories = CategoryModel.getCategories(context.localization);
+      final selectedCategory = categories.firstWhere(
+        (category) => category.id == selectedCategoryId,
+      );
+      final eventImage = selectedCategory.getCategoryImage(
+        themeProvider.isDarkMode,
+      );
+      final event = EventModel(
+        eventId: null,
+        userId: currentUser!.id,
+        title: eventTitle.trim(),
+        description: eventDescription.trim(),
+        categoryId: selectedCategoryId,
+        image: eventImage,
+        date: selectedDate,
+        time: selectedTime,
+      );
+      await FirebaseUtils.addEventInFirestore(event);
+
+      if (!mounted) return;
+
+      showMessage(message: 'Event added successfully');
+
+      Navigator.pop(context);
+    } catch (e) {
+      debugPrint('Add Event Error: $e');
+      showMessage(
+        message: 'Failed to add event. Please try again.',
+        backgroundColor: context.colorScheme.error,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   Future<void> selectDate() async {
@@ -305,7 +348,9 @@ class _AddEventScreenState extends State<AddEventScreen> {
                       visible: showDateError,
                       child: Text(
                         'Please Enter Event Date',
-                        style: textTheme.bodySmall!.copyWith(color: colors.error),
+                        style: textTheme.bodySmall!.copyWith(
+                          color: colors.error,
+                        ),
                       ),
                     ),
                   ),
@@ -323,18 +368,21 @@ class _AddEventScreenState extends State<AddEventScreen> {
                       visible: showTimeError,
                       child: Text(
                         'Please Enter Event Time',
-                        style: textTheme.bodySmall!.copyWith(color: colors.error),
+                        style: textTheme.bodySmall!.copyWith(
+                          color: colors.error,
+                        ),
                       ),
                     ),
                   ),
                   SizedBox(height: height * 0.02),
                   CustomElevatedButton(
                     text: localizations.addEvent,
-                    onButtonPressed: addEvent,
+                    onButtonPressed: isLoading ? null : addEvent,
                     height: height,
                     colorTheme: colors,
                     textTheme: textTheme,
                     radius: 16,
+                    isLoading: isLoading,
                   ),
                 ],
               ),

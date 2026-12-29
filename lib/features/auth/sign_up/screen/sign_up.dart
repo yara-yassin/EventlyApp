@@ -8,6 +8,7 @@ import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
 import '../../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
+import '../../../../core/shared_widgets/dialog_utils/dialog_utils.dart';
 import '../../../../core/size/app_size.dart';
 import '../../../../core/utils/firebase_auth_error_handler.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -98,6 +99,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
   }
 
+  //todo: Flutter Toast:
   void showMessage({required String message, Color? backgroundColor}) {
     CustomFlutterToast.show(
       message: message,
@@ -120,33 +122,68 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
 
     setLoading(true);
+    DialogUtils.showLoading(
+      context: context,
+      loadingText: 'Creating account...',
+    );
 
     try {
-      final credential = await createUserAccount();
-
-      debugPrint('User ID: ${credential.user?.uid}');
+      await createUserAccount();
 
       if (!mounted) return;
+      //todo: Flutter Toast:
+      // showMessage(message: context.localization.userRegisteredSuccessfully);
 
-      showMessage(message: context.localization.userRegisteredSuccessfully);
+      // Navigator.of(context)
+      //     .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
 
-      Navigator.of(context)
-          .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
+      //todo: Alert Dialog:
+      DialogUtils.hideLoading(context: context);
+
+      DialogUtils.showMessage(
+        context: context,
+        title: 'Success',
+        message: context.localization.userRegisteredSuccessfully,
+        posActionName: 'OK',
+        posAction: () {
+          Navigator.of(context)
+              .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
+        },
+        barrierDismissible: false,
+      );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
+      //todo: Flutter Toast:
+      // showMessage(
+      //   message: FirebaseAuthErrorHandler.handle(e, context.localization),
+      //   backgroundColor: context.colorScheme.error,
+      // );
 
-      showMessage(
+      //todo: Alert Dialog:
+      DialogUtils.hideLoading(context: context);
+
+      DialogUtils.showMessage(
+        context: context,
+        title: 'Registration Failed',
         message: FirebaseAuthErrorHandler.handle(e, context.localization),
-        backgroundColor: context.colorScheme.error,
+        posActionName: 'OK',
       );
     } catch (e) {
-      debugPrint('Sign Up Error: $e');
-
       if (!mounted) return;
+      //todo: Flutter Toast:
+      // showMessage(
+      //   message: context.localization.unexpectedError,
+      //   backgroundColor: context.colorScheme.error,
+      // );
 
-      showMessage(
+      //todo: Alert Dialog:
+      DialogUtils.hideLoading(context: context);
+
+      DialogUtils.showMessage(
+        context: context,
+        title: 'Error',
         message: context.localization.unexpectedError,
-        backgroundColor: context.colorScheme.error,
+        posActionName: 'OK',
       );
     } finally {
       setLoading(false);
@@ -161,10 +198,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     try {
-      final credential = await GoogleAuthService.signInWithGoogle();
-
-      debugPrint('Google User ID: ${credential.user?.uid}');
-      debugPrint('Google Email: ${credential.user?.email}');
+      await GoogleAuthService.signInWithGoogle();
 
       if (!mounted) return;
 
@@ -177,8 +211,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         return;
       }
 
-      debugPrint('Google Sign In Error: ${e.code}');
-
       if (!mounted) return;
 
       showMessage(
@@ -186,8 +218,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         backgroundColor: context.colorScheme.error,
       );
     } on FirebaseAuthException catch (e) {
-      debugPrint('Firebase Auth Error: ${e.code}');
-
       if (!mounted) return;
 
       showMessage(
@@ -195,8 +225,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         backgroundColor: context.colorScheme.error,
       );
     } catch (e) {
-      debugPrint('Google Sign In Error: $e');
-
       if (!mounted) return;
 
       showMessage(

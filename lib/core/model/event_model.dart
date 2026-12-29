@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 class EventModel {
   static const String collectionName = 'Events';
+
   String? userId;
   String? eventId;
   String? title;
@@ -11,6 +12,7 @@ class EventModel {
   String? image;
   DateTime? date;
   TimeOfDay? time;
+  bool isFavorite;
 
   EventModel({
     required this.userId,
@@ -21,8 +23,9 @@ class EventModel {
     required this.image,
     required this.date,
     required this.time,
+    this.isFavorite = false,
   });
-  //json ==>object
+
   EventModel.fromJson(Map<String, dynamic> data)
     : this(
         userId: data['userId'] as String?,
@@ -38,8 +41,9 @@ class EventModel {
                 hour: data['time']['hour'] as int,
                 minute: data['time']['minute'] as int,
               ),
+        isFavorite: data['isFavorite'] as bool? ?? false,
       );
-  //object ==>json
+
   Map<String, dynamic> toJson() {
     return {
       'userId': userId,

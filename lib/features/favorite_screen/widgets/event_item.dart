@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import '../../../core/fonts/font_weights.dart';
 import '../../../core/model/category_model.dart';
 import '../../../core/model/event_model.dart';
+import '../../../core/providers/event_provider.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
+import '../../../core/providers/user_provider.dart';
 import '../../../core/shared_widgets/container_item/container_item.dart';
 import '../../../core/size/app_size.dart';
 
@@ -29,6 +31,11 @@ class EventItem extends StatelessWidget {
     );
 
     final eventImage = category.getCategoryImage(themeProvider.isDarkMode);
+    final isFavorite = context.watch<EventProvider>().events.any(
+      (item) => item.eventId == event.eventId && item.isFavorite,
+    );
+
+    final userId = context.read<UserProvider>().currentUser?.id;
     return ContainerItem(
       height: height * 0.25,
       horizontalPadding: width * 0.02,
@@ -71,11 +78,15 @@ class EventItem extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    if (userId == null) return;
+
+                    context.read<EventProvider>().toggleFavorite(event, userId);
+                  },
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   icon: Icon(
-                    Icons.favorite_border,
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: colors.primary,
                     size: 23,
                   ),

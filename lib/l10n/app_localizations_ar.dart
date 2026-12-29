@@ -309,4 +309,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noEvents => 'لا فاعليات للعرض';
+
+  @override
+  String get noFavorites => 'لا مفضلات';
 }

@@ -47,9 +47,39 @@ class FirebaseUtils {
   }
 
   static Future<List<EventModel>> readEventsFromFirestore(String uID) async {
-    final querySnapshot = await getEventsCollection()
+    final eventsSnapshot = await getEventsCollection()
         .where('userId', isEqualTo: uID)
         .get();
-    return querySnapshot.docs.map((doc) => doc.data()).toList();
+
+    final favoritesSnapshot = await getFavoriteEventsCollection(uID).get();
+
+    final favoriteIds = favoritesSnapshot.docs.map((doc) => doc.id).toSet();
+
+    return eventsSnapshot.docs.map((doc) {
+      final event = doc.data();
+
+      event.isFavorite = favoriteIds.contains(event.eventId);
+
+      return event;
+    }).toList();
+  }
+
+  static CollectionReference<Map<String, dynamic>> getFavoriteEventsCollection(
+    String userId,
+  ) {
+    return db
+        .collection(UserModel.collectionName)
+        .doc(userId)
+        .collection('FavoriteEvents');
+  }
+
+  static Future<void> addFavoriteEvent(String userId, String eventId) {
+    return getFavoriteEventsCollection(userId)
+        .doc(eventId)
+        .set({'eventId': eventId});
+  }
+
+  static Future<void> removeFavoriteEvent(String userId, String eventId) {
+    return getFavoriteEventsCollection(userId).doc(eventId).delete();
   }
 }

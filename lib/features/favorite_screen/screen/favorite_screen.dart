@@ -1,6 +1,10 @@
+import 'package:evently_app/core/images/app_images.dart';
 import 'package:evently_app/core/size/app_size.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/providers/event_provider.dart';
 import '../../../core/shared_widgets/custom_text_field/custom_text_field.dart';
 import '../widgets/event_item.dart';
 
@@ -26,26 +30,40 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     var colors = context.colorScheme;
     var localizations = context.localization;
     var height = context.height;
+
+    final favoriteEvents = context.watch<EventProvider>().favoriteEvents;
+
     return Column(
       spacing: height * 0.02,
       children: [
-        // CustomTextField(
-        //   controller: searchController,
-        //   fillColor: colors.surface,
-        //   borderColor: colors.outlineVariant,
-        //   hintText: localizations.searchForEvent,
-        //   hintStyle: theme.inputDecorationTheme.hintStyle,
-        //   suffixIcon: Icon(Icons.search_outlined, color: colors.outline),
-        //   focusedBorderColor: colors.primary,
-        // ),
-        // Expanded(
-        //   child: ListView.separated(
-        //     itemBuilder: (context, index) => EventItem(),
-        //     separatorBuilder: (context, index) =>
-        //         SizedBox(height: height * 0.02),
-        //     itemCount: 5,
-        //   ),
-        // ),
+        CustomTextField(
+          controller: searchController,
+          fillColor: colors.surface,
+          borderColor: colors.outlineVariant,
+          hintText: localizations.searchForEvent,
+          hintStyle: theme.inputDecorationTheme.hintStyle,
+          suffixIcon: Icon(Icons.search_outlined, color: colors.outline),
+          focusedBorderColor: colors.primary,
+        ),
+        Expanded(
+          child: favoriteEvents.isEmpty
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Lottie.asset(EvenlyAppImages.noFavorite),
+                    Text(localizations.noFavorites),
+                  ],
+                )
+              : ListView.separated(
+                  itemBuilder: (context, index) {
+                    return EventItem(event: favoriteEvents[index]);
+                  },
+                  separatorBuilder: (context, index) {
+                    return SizedBox(height: height * 0.02);
+                  },
+                  itemCount: favoriteEvents.length,
+                ),
+        ),
       ],
     );
   }

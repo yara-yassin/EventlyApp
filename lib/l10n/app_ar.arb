@@ -93,5 +93,6 @@
   "userRegisteredSuccessfully": "تم إنشاء حسابك بنجاح.",
   "loginSuccessfully": "تم تسجيل الدخول بنجاح.",
   "logoutSuccessfully": "تم تسجيل الخروج بنجاح.",
-  "noEvents": "لا فاعليات للعرض"
+  "noEvents": "لا فاعليات للعرض",
+  "noFavorites": "لا مفضلات"
 }

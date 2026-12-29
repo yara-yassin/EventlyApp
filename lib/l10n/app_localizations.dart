@@ -661,6 +661,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Events to Display'**
   String get noEvents;
+
+  /// No description provided for @noFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No Favorites'**
+  String get noFavorites;
 }
 
 class _AppLocalizationsDelegate

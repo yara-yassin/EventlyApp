@@ -77,7 +77,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/splash_screen/
-
+    - assets/images/animations/
 
 flutter_native_splash:
 

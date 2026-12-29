@@ -93,5 +93,6 @@
   "userRegisteredSuccessfully": "Your account has been created successfully.",
   "loginSuccessfully": "Logged in successfully.",
   "logoutSuccessfully": "Logged out successfully.",
-  "noEvents": "No Events to Display"
+  "noEvents": "No Events to Display",
+  "noFavorites": "No Favorites"
 }

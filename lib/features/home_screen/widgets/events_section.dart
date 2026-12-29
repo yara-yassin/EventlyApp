@@ -17,35 +17,54 @@ class EventsSection extends StatefulWidget {
 }
 
 class _EventsSectionState extends State<EventsSection> {
+  bool isLoading = true;
+
   @override
   void initState() {
     super.initState();
     getEvents();
   }
 
-  void getEvents() async {
+  Future<void> getEvents() async {
     final userId = context.read<UserProvider>().currentUser?.id;
 
-    if (userId == null) return;
+    if (userId == null) {
+      setState(() => isLoading = false);
+      return;
+    }
 
-    final events = await FirebaseUtils.readEventsFromFirestore(userId);
+    try {
+      final events = await FirebaseUtils.readEventsFromFirestore(userId);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    context.read<EventProvider>().updateEvents(events);
+      context.read<EventProvider>().updateEvents(events);
+    } catch (e) {
+      debugPrint('Get Events Error: $e');
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Expanded(child: Center(child: CircularProgressIndicator()));
+    }
+
     final events = context.watch<EventProvider>().events;
+
     if (events.isEmpty) {
-      return Column(
-        spacing: context.height * 0.005,
-        children: [
-          SizedBox(height: context.height * 0.06),
-          Lottie.asset(EvenlyAppImages.emptyLight),
-          Text(context.localization.noEvents),
-        ],
+      return Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Lottie.asset(EvenlyAppImages.emptyLight),
+            Text(context.localization.noEvents),
+          ],
+        ),
       );
     }
 

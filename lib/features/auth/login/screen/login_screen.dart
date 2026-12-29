@@ -2,11 +2,11 @@ import 'package:evently_app/core/routes/app_routes.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
-import '../../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
 import '../../../../core/size/app_size.dart';
 import '../../../../core/utils/firebase_auth_error_handler.dart';
@@ -24,8 +24,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
-
   bool isPasswordHidden = true;
+
   bool isLoading = false;
   bool isGoogleLoading = false;
 
@@ -71,11 +71,19 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  void showMessage({required String message, Color? backgroundColor}) {
-    CustomFlutterToast.show(
-      message: message,
-      context: context,
-      backgroundColor: backgroundColor,
+  void showMessage({
+    required String message,
+    Color? backgroundColor,
+    Color? textColor,
+    ToastGravity? gravity,
+    Toast? length,
+  }) {
+    Fluttertoast.showToast(
+      msg: message,
+      backgroundColor: backgroundColor ?? context.colorScheme.primary,
+      textColor: textColor ?? context.colorScheme.onPrimary,
+      gravity: gravity ?? ToastGravity.BOTTOM,
+      toastLength: length ?? Toast.LENGTH_SHORT,
     );
   }
 

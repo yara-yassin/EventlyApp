@@ -7,16 +7,16 @@ class CustomFlutterToast {
     required String message,
     Color? backgroundColor,
     Color? textColor,
-    ToastGravity gravity = ToastGravity.BOTTOM,
-    Toast length = Toast.LENGTH_SHORT,
+    ToastGravity? gravity,
+    Toast? length,
     required BuildContext context,
   }) {
     Fluttertoast.showToast(
       msg: message,
       backgroundColor: backgroundColor ?? context.colorScheme.primary,
       textColor: textColor ?? context.colorScheme.onPrimary,
-      gravity: gravity,
-      toastLength: length,
+      gravity: gravity ?? ToastGravity.BOTTOM,
+      toastLength: length ?? Toast.LENGTH_SHORT,
     );
   }
 }

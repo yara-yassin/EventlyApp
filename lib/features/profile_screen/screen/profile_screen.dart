@@ -2,13 +2,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/handlers/firebase_auth_error_handler.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_provider.dart';
+import '../../../core/providers/user_provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/google_auth_service.dart';
 import '../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../core/size/app_size.dart';
-import '../../../core/utils/firebase_auth_error_handler.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/language_item.dart';
 import '../widgets/profile_option_card.dart';
@@ -30,6 +31,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isDarkMode = context.watch<ThemeProvider>().isDarkMode;
     final localeProvider = context.watch<LocaleProvider>();
 
+    final userProvider = context.read<UserProvider>();
     void showMessage({required String message, Color? backgroundColor}) {
       CustomFlutterToast.show(
         message: message,
@@ -43,6 +45,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await GoogleAuthService.signOut();
 
         if (!context.mounted) return;
+
+        // Clear current user data
+        context.read<UserProvider>().clearUser();
 
         showMessage(message: context.localization.logoutSuccessfully);
 
@@ -114,6 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Column(
       children: [
+        SizedBox(height: context.height * 0.06),
         // Profile Image
         Container(
           width: 104,
@@ -131,7 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         // Name
         Text(
-          'John Safwat',
+          userProvider.currentUser!.name!,
           style: textTheme.titleLarge?.copyWith(
             color: colors.onSurface,
             fontWeight: FontWeight.bold,
@@ -142,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         // Email
         Text(
-          'johnsafwat.route@gmail.com',
+          userProvider.currentUser!.email!,
           style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
 

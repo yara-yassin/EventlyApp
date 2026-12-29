@@ -1,16 +1,20 @@
 import 'package:evently_app/core/routes/app_routes.dart';
-import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
+import 'package:evently_app/core/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../core/handlers/firebase_auth_error_handler.dart';
+import '../../../../core/model/user_model.dart';
+import '../../../../core/providers/user_provider.dart';
 import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
 import '../../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
 import '../../../../core/shared_widgets/dialog_utils/dialog_utils.dart';
 import '../../../../core/size/app_size.dart';
-import '../../../../core/utils/firebase_auth_error_handler.dart';
+import '../../../../core/utils/firebase_utils.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -47,18 +51,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String? validatePassword(String? value) {
-    final localizations = AppLocalizations.of(context)!;
-
     if (value == null || value.isEmpty) {
-      return localizations.pleaseEnterPassword;
-    }
-
-    final passwordRegex = RegExp(
-      r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[_$@#!])[A-Za-z\d_$@#!]{8,}$',
-    );
-
-    if (!passwordRegex.hasMatch(value)) {
-      return localizations.invalidPassword;
+      return context.localization.pleaseEnterPassword;
     }
 
     return null;
@@ -99,34 +93,40 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> login() async {
     if (isLoading || isGoogleLoading) return;
 
-    if (!(formKey.currentState?.validate() ?? false)) {
-      return;
-    }
+    if (!(formKey.currentState?.validate() ?? false)) return;
 
     setLoading(true);
-    DialogUtils.showLoading(context: context, loadingText: 'Loading...');
+
+    DialogUtils.showLoading(context: context, loadingText: 'Logging in...');
 
     try {
-      await loginUser();
+      // 1. Login with Firebase Authentication
+      final credential = await loginUser();
+      final user = await FirebaseUtils.readUserFromFirestore(
+        credential.user!.uid,
+      );
 
       if (!mounted) return;
-      //todo: Flutter Toast:
-      // showMessage(message: context.localization.loginSuccessfully);
 
-      //todo: Alert Dialog:
+      if (user == null) {
+        throw Exception('User data not found');
+      }
+      var userProvider = context.read<UserProvider>();
+
+      userProvider.updateUser(user);
+      // 2. Hide loading dialog
       DialogUtils.hideLoading(context: context);
+
+      // 3. Navigate to Home
       Navigator.of(context)
           .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      //todo: Flutter Toast:
-      // showMessage(
-      //   message: FirebaseAuthErrorHandler.handle(e, context.localization),
-      //   backgroundColor: context.colorScheme.error,
-      // );
 
-      //todo: Alert Dialog:
+      // Hide loading dialog
       DialogUtils.hideLoading(context: context);
+
+      // Show error dialog
       DialogUtils.showMessage(
         context: context,
         message: FirebaseAuthErrorHandler.handle(e, context.localization),
@@ -134,15 +134,14 @@ class _LoginScreenState extends State<LoginScreen> {
         posActionName: 'OK',
       );
     } catch (e) {
+      debugPrint('Login Error: $e');
+
       if (!mounted) return;
-      //todo: Flutter Toast:
-      // showMessage(
-      //   message: context.localization.unexpectedError,
-      //   backgroundColor: context.colorScheme.error,
-      // );
-      //todo: Alert Dialog:
+
+      // Hide loading dialog
       DialogUtils.hideLoading(context: context);
 
+      // Show unexpected error dialog
       DialogUtils.showMessage(
         context: context,
         title: 'Error',
@@ -160,12 +159,32 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       isGoogleLoading = true;
     });
-
+    DialogUtils.showLoading(context: context, loadingText: 'Logging in...');
     try {
-      await GoogleAuthService.signInWithGoogle();
+      final credential = await GoogleAuthService.signInWithGoogle();
+
+      final firebaseUser = credential.user;
+
+      if (firebaseUser == null) return;
+
+      // Get user data from Firestore
+      var user = await FirebaseUtils.readUserFromFirestore(firebaseUser.uid);
+
+      // Create user document if it doesn't exist
+      if (user == null) {
+        user = UserModel(
+          id: firebaseUser.uid,
+          name: firebaseUser.displayName ?? '',
+          email: firebaseUser.email ?? '',
+        );
+
+        await FirebaseUtils.addUserInFirestore(user);
+      }
 
       if (!mounted) return;
 
+      // Update UserProvider
+      context.read<UserProvider>().updateUser(user);
       showMessage(message: context.localization.loginSuccessfully);
 
       Navigator.of(context)

@@ -1,5 +1,5 @@
 import 'package:evently_app/core/images/app_images.dart';
-import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
+import 'package:evently_app/core/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:evently_app/core/size/app_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';

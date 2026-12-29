@@ -1,16 +1,20 @@
+import 'package:evently_app/core/model/user_model.dart';
+import 'package:evently_app/core/providers/user_provider.dart';
 import 'package:evently_app/core/routes/app_routes.dart';
-import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
+import 'package:evently_app/core/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../core/handlers/firebase_auth_error_handler.dart';
 import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
 import '../../../../core/shared_widgets/custom_flutter_toast/custom_flutter_toast.dart';
 import '../../../../core/shared_widgets/custom_text_form_field/custom_text_form_field.dart';
 import '../../../../core/shared_widgets/dialog_utils/dialog_utils.dart';
 import '../../../../core/size/app_size.dart';
-import '../../../../core/utils/firebase_auth_error_handler.dart';
+import '../../../../core/utils/firebase_utils.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -117,29 +121,40 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Future<void> signUp() async {
     if (isLoading || isGoogleLoading) return;
-    if (!(formKey.currentState?.validate() ?? false)) {
-      return;
-    }
+
+    if (!(formKey.currentState?.validate() ?? false)) return;
 
     setLoading(true);
+
     DialogUtils.showLoading(
       context: context,
       loadingText: 'Creating account...',
     );
 
     try {
-      await createUserAccount();
+      // 1. Create account in Firebase Authentication
+      final credential = await createUserAccount();
 
+      // 2. Create user model
+      final user = UserModel(
+        id: credential.user!.uid,
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+      );
+
+      // 3. Save user data in Firestore
+      await FirebaseUtils.addUserInFirestore(user);
+
+      //save user provider:
       if (!mounted) return;
-      //todo: Flutter Toast:
-      // showMessage(message: context.localization.userRegisteredSuccessfully);
+      var userProvider = context.read<UserProvider>();
 
-      // Navigator.of(context)
-      //     .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
+      userProvider.updateUser(user);
 
-      //todo: Alert Dialog:
+      // 4. Hide loading dialog
       DialogUtils.hideLoading(context: context);
 
+      // 5. Show success dialog
       DialogUtils.showMessage(
         context: context,
         title: 'Success',
@@ -153,13 +168,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      //todo: Flutter Toast:
-      // showMessage(
-      //   message: FirebaseAuthErrorHandler.handle(e, context.localization),
-      //   backgroundColor: context.colorScheme.error,
-      // );
 
-      //todo: Alert Dialog:
       DialogUtils.hideLoading(context: context);
 
       DialogUtils.showMessage(
@@ -169,14 +178,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         posActionName: 'OK',
       );
     } catch (e) {
-      if (!mounted) return;
-      //todo: Flutter Toast:
-      // showMessage(
-      //   message: context.localization.unexpectedError,
-      //   backgroundColor: context.colorScheme.error,
-      // );
+      debugPrint('Sign Up Error: $e');
 
-      //todo: Alert Dialog:
+      if (!mounted) return;
+
       DialogUtils.hideLoading(context: context);
 
       DialogUtils.showMessage(
@@ -196,12 +201,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() {
       isGoogleLoading = true;
     });
-
+    DialogUtils.showLoading(context: context, loadingText: 'Logging in...');
     try {
-      await GoogleAuthService.signInWithGoogle();
+      final credential = await GoogleAuthService.signInWithGoogle();
+
+      final firebaseUser = credential.user;
+
+      if (firebaseUser == null) return;
+
+      // Get user data from Firestore
+      var user = await FirebaseUtils.readUserFromFirestore(firebaseUser.uid);
+
+      // Create user document if it doesn't exist
+      if (user == null) {
+        user = UserModel(
+          id: firebaseUser.uid,
+          name: firebaseUser.displayName ?? '',
+          email: firebaseUser.email ?? '',
+        );
+
+        await FirebaseUtils.addUserInFirestore(user);
+      }
 
       if (!mounted) return;
 
+      // Update UserProvider
+      context.read<UserProvider>().updateUser(user);
       showMessage(message: context.localization.loginSuccessfully);
 
       Navigator.of(context)

@@ -1,3 +1,4 @@
+import 'package:evently_app/core/providers/user_provider.dart';
 import 'package:evently_app/core/size/app_size.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +17,7 @@ class HeaderSection extends StatelessWidget {
     final themeProvider = context.watch<ThemeProvider>();
     final localeProvider = context.watch<LocaleProvider>();
     var isDark = themeProvider.isDarkMode;
-
+    final userProvider = context.watch<UserProvider>();
     return Row(
       children: [
         Expanded(
@@ -31,7 +32,7 @@ class HeaderSection extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                'John Safwat',
+                userProvider.currentUser!.name!,
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colors.onSurface,

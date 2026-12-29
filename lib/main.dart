@@ -1,3 +1,4 @@
+import 'package:evently_app/core/providers/user_provider.dart';
 import 'package:evently_app/features/add_event/screen/add_event_screen.dart';
 import 'package:evently_app/features/auth/sign_up/screen/sign_up.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -24,6 +25,7 @@ void main() async {
 
   final themeProvider = ThemeProvider();
   final localeProvider = LocaleProvider();
+  final userProvider = UserProvider();
 
   await themeProvider.loadTheme();
   await localeProvider.loadLocale();
@@ -33,6 +35,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider.value(value: localeProvider),
+        ChangeNotifierProvider.value(value: userProvider),
       ],
       child: MyApp(),
     ),

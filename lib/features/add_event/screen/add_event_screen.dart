@@ -3,7 +3,7 @@ import 'package:evently_app/core/model/category_model.dart';
 import 'package:evently_app/core/model/event_model.dart';
 import 'package:evently_app/core/routes/app_routes.dart';
 import 'package:evently_app/core/shared_widgets/container_item/container_item.dart';
-import 'package:evently_app/core/shared_widgets/custom_app_bar/custome_app_bar.dart';
+import 'package:evently_app/core/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';

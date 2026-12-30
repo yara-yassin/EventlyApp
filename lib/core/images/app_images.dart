@@ -20,8 +20,8 @@ class EvenlyAppImages {
   static const String exhibitionLight = "${path}Exhibition Light.png";
 
   static const String animationPath = "assets/images/animations/";
-  static const String emptyLight = "${path}empty_light.json";
-  static const String noFavorite = "${path}no_favorite.json";
+  static const String emptyLight = "${animationPath}empty_light.json";
+  static const String noFavorite = "${animationPath}no_favorite.json";
 
   //DARK MODE:
 

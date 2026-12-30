@@ -1,15 +1,15 @@
 import 'package:evently_app/core/images/app_images.dart';
+import 'package:evently_app/core/providers/on_boarding_provider.dart';
 import 'package:evently_app/core/shared_widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:evently_app/core/size/app_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/routes/app_routes.dart';
 import '../../../core/shared_widgets/custom_elevated_button/custom_elevated_button.dart';
 
 class IntroductionScreen extends StatefulWidget {
-  final VoidCallback onFinished;
-
-  const IntroductionScreen({super.key, required this.onFinished});
+  const IntroductionScreen({super.key});
 
   @override
   State<IntroductionScreen> createState() => _IntroductionScreenState();
@@ -39,12 +39,21 @@ class _IntroductionScreenState extends State<IntroductionScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      widget.onFinished();
+      onFinished();
     }
   }
 
   void skipPages() {
-    widget.onFinished();
+    onFinished();
+  }
+
+  void onFinished() async {
+    await OnBoardingProvider.markSeen();
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(
+      context,
+      EvenlyAppRoutes.loginScreenRouteName,
+    );
   }
 
   @override

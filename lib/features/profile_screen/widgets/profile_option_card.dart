@@ -19,7 +19,6 @@ class ProfileOptionCard extends StatelessWidget {
     final colors = context.colorScheme;
     final textTheme = context.textTheme;
 
-
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: colors.outlineVariant),

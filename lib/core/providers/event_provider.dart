@@ -1,4 +1,3 @@
-
 import 'package:evently_app/core/model/event_model.dart';
 import 'package:flutter/material.dart';
 
@@ -21,14 +20,8 @@ class EventProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-  Future<void> toggleFavorite(
-      EventModel event,
-      String userId,
-      ) async {
-    final index = events.indexWhere(
-          (item) => item.eventId == event.eventId,
-    );
+  Future<void> toggleFavorite(EventModel event, String userId) async {
+    final index = events.indexWhere((item) => item.eventId == event.eventId);
 
     if (index == -1 || event.eventId == null) return;
 
@@ -40,15 +33,9 @@ class EventProvider extends ChangeNotifier {
 
     try {
       if (newFavoriteState) {
-        await FirebaseUtils.addFavoriteEvent(
-          userId,
-          currentEvent.eventId!,
-        );
+        await FirebaseUtils.addFavoriteEvent(userId, currentEvent.eventId!);
       } else {
-        await FirebaseUtils.removeFavoriteEvent(
-          userId,
-          currentEvent.eventId!,
-        );
+        await FirebaseUtils.removeFavoriteEvent(userId, currentEvent.eventId!);
       }
     } catch (e) {
       currentEvent.isFavorite = !newFavoriteState;
@@ -57,7 +44,6 @@ class EventProvider extends ChangeNotifier {
       debugPrint('Toggle Favorite Error: $e');
     }
   }
-
 
   void clearEvents() {
     events = [];

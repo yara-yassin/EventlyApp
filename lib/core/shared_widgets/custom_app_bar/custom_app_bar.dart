@@ -7,7 +7,6 @@ import '../../providers/theme_provider.dart';
 import '../../size/app_size.dart';
 import '../custom_elevated_button/custom_elevated_button.dart';
 
-
 PreferredSizeWidget buildCustomAppBar({
   OnPressed? onSkipPressed,
   bool hasSkip = false,

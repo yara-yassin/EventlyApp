@@ -6,7 +6,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'core/networking/cache_helper.dart';
 import 'core/providers/locale_provider.dart';
+import 'core/providers/on_boarding_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -31,7 +33,9 @@ void main() async {
 
   await themeProvider.loadTheme();
   await localeProvider.loadLocale();
+  await CacheHelper.init();
 
+  final bool onboardingSeen = await OnBoardingProvider.isSeen();
   runApp(
     MultiProvider(
       providers: [
@@ -40,13 +44,15 @@ void main() async {
         ChangeNotifierProvider.value(value: userProvider),
         ChangeNotifierProvider.value(value: eventProvider),
       ],
-      child: MyApp(),
+      child: MyApp(onboardingSeen: onboardingSeen),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.onboardingSeen});
+
+  final bool onboardingSeen;
 
   @override
   Widget build(BuildContext context) {
@@ -66,20 +72,15 @@ class MyApp extends StatelessWidget {
 
       supportedLocales: AppLocalizations.supportedLocales,
 
-      initialRoute: EvenlyAppRoutes.loginScreenRouteName,
+      initialRoute: onboardingSeen
+          ? EvenlyAppRoutes.loginScreenRouteName
+          : EvenlyAppRoutes.onboarding1RouteName,
 
       routes: {
         EvenlyAppRoutes.onboarding1RouteName: (context) => OnboardingScreen1(),
 
         EvenlyAppRoutes.introductionScreenRouteName: (context) =>
-            IntroductionScreen(
-              onFinished: () {
-                Navigator.pushReplacementNamed(
-                  context,
-                  EvenlyAppRoutes.loginScreenRouteName,
-                );
-              },
-            ),
+            IntroductionScreen(),
         EvenlyAppRoutes.screenTabsRouteName: (context) => ScreenTabs(
           onAddEvent: () {
             Navigator.pushNamed(

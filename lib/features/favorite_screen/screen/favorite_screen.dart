@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/providers/event_provider.dart';
+import '../../../core/providers/user_provider.dart';
 import '../../../core/shared_widgets/custom_text_field/custom_text_field.dart';
 import '../widgets/event_item.dart';
 
@@ -19,6 +20,20 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   final searchController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    reloadEvents();
+  }
+
+  Future<void> reloadEvents() async {
+    if (!mounted) return;
+    final userId = context.read<UserProvider>().currentUser?.id;
+    if (userId == null) return;
+
+    await context.read<EventProvider>().loadEvents(userId);
+  }
+
+  @override
   void dispose() {
     searchController.dispose();
     super.dispose();
@@ -30,8 +45,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     var colors = context.colorScheme;
     var localizations = context.localization;
     var height = context.height;
-
-    final favoriteEvents = context.watch<EventProvider>().favoriteEvents;
+    final eventProvider = context.watch<EventProvider>();
+    final favoriteEvents = eventProvider.favoriteEvents;
+    final isLoading = eventProvider.isLoading;
 
     return Column(
       spacing: height * 0.02,
@@ -46,7 +62,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
           focusedBorderColor: colors.primary,
         ),
         Expanded(
-          child: favoriteEvents.isEmpty
+          child: isLoading
+              ? Center(child: CircularProgressIndicator(color: colors.primary))
+              : favoriteEvents.isEmpty
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

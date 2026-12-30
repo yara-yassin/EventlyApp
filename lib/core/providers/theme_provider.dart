@@ -11,7 +11,7 @@ class ThemeProvider extends ChangeNotifier {
   Future<void> loadTheme() async {
     // final prefs = await SharedPreferences.getInstance();
 
-    isDarkMode = CacheHelper.getData(key: themeKey) ?? false;
+    isDarkMode = await CacheHelper.getData(key: themeKey) ?? false;
 
     themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
 

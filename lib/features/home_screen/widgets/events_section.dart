@@ -6,7 +6,6 @@ import '../../../core/images/app_images.dart';
 import '../../../core/providers/event_provider.dart';
 import '../../../core/providers/user_provider.dart';
 import '../../../core/size/app_size.dart';
-import '../../../core/utils/firebase_utils.dart';
 import '../../favorite_screen/widgets/event_item.dart';
 
 class EventsSection extends StatefulWidget {
@@ -26,55 +25,35 @@ class _EventsSectionState extends State<EventsSection> {
   }
 
   Future<void> getEvents() async {
+    if (!mounted) return;
     final userId = context.read<UserProvider>().currentUser?.id;
+    if (userId == null) return;
 
-    if (userId == null) {
-      setState(() => isLoading = false);
-      return;
-    }
-
-    try {
-      final events = await FirebaseUtils.readEventsFromFirestore(userId);
-
-      if (!mounted) return;
-
-      context.read<EventProvider>().updateEvents(events);
-    } catch (e) {
-      debugPrint('Get Events Error: $e');
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
-    }
+    await context.read<EventProvider>().loadEvents(userId);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading) {
-      return const Expanded(child: Center(child: CircularProgressIndicator()));
-    }
-
-    final events = context.watch<EventProvider>().events;
-
-    if (events.isEmpty) {
-      return Expanded(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Lottie.asset(EvenlyAppImages.emptyLight),
-            Text(context.localization.noEvents),
-          ],
-        ),
-      );
-    }
+    final eventProvider = context.watch<EventProvider>();
+    final events = eventProvider.events;
 
     return Expanded(
-      child: ListView.separated(
-        itemBuilder: (context, index) => EventItem(event: events[index]),
-        separatorBuilder: (context, index) =>
-            SizedBox(height: context.height * 0.02),
-        itemCount: events.length,
-      ),
+      child: eventProvider.isLoading
+          ? Center(child: CircularProgressIndicator())
+          : events.isEmpty
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Lottie.asset(EvenlyAppImages.emptyLight),
+                Text(context.localization.noEvents),
+              ],
+            )
+          : ListView.separated(
+              itemBuilder: (context, index) => EventItem(event: events[index]),
+              separatorBuilder: (context, index) =>
+                  SizedBox(height: context.height * 0.02),
+              itemCount: events.length,
+            ),
     );
   }
 }

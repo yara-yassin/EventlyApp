@@ -5,9 +5,23 @@ import '../utils/firebase_utils.dart';
 
 class EventProvider extends ChangeNotifier {
   List<EventModel> events = [];
-
+  bool isLoading = false;
   List<EventModel> get favoriteEvents {
     return events.where((event) => event.isFavorite).toList();
+  }
+
+  Future<void> loadEvents(String userId) async {
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      events = await FirebaseUtils.readEventsFromFirestore(userId);
+    } catch (e) {
+      debugPrint('Load Events Error: $e');
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
   }
 
   void addEvent(EventModel newEvent) {
@@ -47,6 +61,7 @@ class EventProvider extends ChangeNotifier {
 
   void clearEvents() {
     events = [];
+    isLoading = false;
     notifyListeners();
   }
 }

@@ -12,7 +12,7 @@ class LocaleProvider extends ChangeNotifier {
   Future<void> loadLocale() async {
     // final prefs = await SharedPreferences.getInstance();
 
-    languageCode = CacheHelper.getData(key: languageKey) ?? 'en';
+    languageCode = await CacheHelper.getData(key: languageKey) ?? 'en';
 
     locale = Locale(languageCode);
 

@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @introductionDescription3.
   ///
   /// In en, this message translates to:
-  /// **'Make every event memorable by sharing the experience with others. Our platform lets you invite friends, keep everyone in the loop, and celebrate moments together. Capture and share the excitement with your network, so you can relive the highlights and cherish the memories.'**
+  /// **'Make every event memorable by sharing the experience with others. Our platform lets you invite friends, keep everyone in the loop, and celebrate moments together. Capture and share the excitement with your networking, so you can relive the highlights and cherish the memories.'**
   String get introductionDescription3;
 
   /// No description provided for @home.

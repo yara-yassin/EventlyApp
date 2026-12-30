@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
@@ -6,9 +5,9 @@ import '../../l10n/app_localizations.dart';
 
 class FirebaseAuthErrorHandler {
   static String handle(
-      FirebaseAuthException exception,
-      AppLocalizations localizations,
-      ) {
+    FirebaseAuthException exception,
+    AppLocalizations localizations,
+  ) {
     switch (exception.code) {
       case 'email-already-in-use':
         return localizations.emailAlreadyInUse;
@@ -79,4 +78,3 @@ class FirebaseAuthErrorHandler {
     }
   }
 }
-

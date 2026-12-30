@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../networking/cache_helper.dart';
 
 class LocaleProvider extends ChangeNotifier {
   static String languageKey = 'languageCode';
@@ -9,9 +10,9 @@ class LocaleProvider extends ChangeNotifier {
   String languageCode = 'en';
 
   Future<void> loadLocale() async {
-    final prefs = await SharedPreferences.getInstance();
+    // final prefs = await SharedPreferences.getInstance();
 
-    languageCode = prefs.getString(languageKey) ?? 'en';
+    languageCode = CacheHelper.getData(key: languageKey) ?? 'en';
 
     locale = Locale(languageCode);
 
@@ -23,9 +24,9 @@ class LocaleProvider extends ChangeNotifier {
 
     locale = Locale(value);
 
-    final prefs = await SharedPreferences.getInstance();
+    // final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(languageKey, value);
+    await CacheHelper.saveData(key: languageKey, value: value);
 
     notifyListeners();
   }

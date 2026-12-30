@@ -1,5 +1,5 @@
+import 'package:evently_app/core/networking/cache_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider extends ChangeNotifier {
   static const String themeKey = 'isDarkMode';
@@ -9,9 +9,9 @@ class ThemeProvider extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.light;
 
   Future<void> loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
+    // final prefs = await SharedPreferences.getInstance();
 
-    isDarkMode = prefs.getBool(themeKey) ?? false;
+    isDarkMode = CacheHelper.getData(key: themeKey) ?? false;
 
     themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
 
@@ -23,8 +23,8 @@ class ThemeProvider extends ChangeNotifier {
 
     themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(themeKey, value);
+    // final prefs = await SharedPreferences.getInstance();
+    await CacheHelper.saveData(key: themeKey, value: value);
 
     notifyListeners();
   }

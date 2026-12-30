@@ -186,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // Update UserProvider
       context.read<UserProvider>().updateUser(user);
       showMessage(message: context.localization.loginSuccessfully);
-
+      DialogUtils.hideLoading(context: context);
       Navigator.of(context)
           .pushReplacementNamed(EvenlyAppRoutes.screenTabsRouteName);
     } on GoogleSignInException catch (e) {

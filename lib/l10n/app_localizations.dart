@@ -428,30 +428,6 @@ abstract class AppLocalizations {
   /// **'Book Club'**
   String get bookClub;
 
-  /// No description provided for @birthdayPartyDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'This is a Birthday Party'**
-  String get birthdayPartyDescription;
-
-  /// No description provided for @meetingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Meeting for Updating The Development Method'**
-  String get meetingDescription;
-
-  /// No description provided for @exhibitionDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Join our Exhibition event'**
-  String get exhibitionDescription;
-
-  /// No description provided for @sportDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Enjoy our Sport event'**
-  String get sportDescription;
-
   /// No description provided for @searchForEvent.
   ///
   /// In en, this message translates to:

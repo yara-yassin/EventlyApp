@@ -180,19 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookClub => 'Book Club';
 
   @override
-  String get birthdayPartyDescription => 'This is a Birthday Party';
-
-  @override
-  String get meetingDescription =>
-      'Meeting for Updating The Development Method';
-
-  @override
-  String get exhibitionDescription => 'Join our Exhibition event';
-
-  @override
-  String get sportDescription => 'Enjoy our Sport event';
-
-  @override
   String get searchForEvent => 'Search for events';
 
   @override

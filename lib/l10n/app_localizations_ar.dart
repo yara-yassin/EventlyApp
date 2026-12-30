@@ -180,18 +180,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookClub => 'نادي الكتب';
 
   @override
-  String get birthdayPartyDescription => 'ده حفل عيد ميلاد';
-
-  @override
-  String get meetingDescription => 'اجتماع لمناقشة وتطوير أسلوب العمل';
-
-  @override
-  String get exhibitionDescription => 'انضم إلى فعالية المعرض';
-
-  @override
-  String get sportDescription => 'استمتع بفعاليتنا الرياضية';
-
-  @override
   String get searchForEvent => 'البحث عن فاعلية';
 
   @override

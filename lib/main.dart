@@ -2,6 +2,7 @@ import 'package:evently_app/core/providers/event_provider.dart';
 import 'package:evently_app/core/providers/user_provider.dart';
 import 'package:evently_app/features/add_event/screen/add_event_screen.dart';
 import 'package:evently_app/features/auth/sign_up/screen/sign_up.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import 'core/providers/on_boarding_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/firebase_utils.dart';
 import 'features/auth/login/screen/login_screen.dart';
 import 'features/favorite_screen/screen/favorite_screen.dart';
 import 'features/home_screen/screen/home_screen.dart';
@@ -25,6 +27,7 @@ import 'l10n/app_localizations.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await CacheHelper.init();
 
   final themeProvider = ThemeProvider();
   final localeProvider = LocaleProvider();
@@ -33,9 +36,16 @@ void main() async {
 
   await themeProvider.loadTheme();
   await localeProvider.loadLocale();
-  await CacheHelper.init();
 
   final bool onboardingSeen = await OnBoardingProvider.isSeen();
+
+  final firebaseUser = FirebaseAuth.instance.currentUser;
+  if (firebaseUser != null) {
+    final user = await FirebaseUtils.readUserFromFirestore(firebaseUser.uid);
+    if (user != null) {
+      userProvider.updateUser(user);
+    }
+  }
   runApp(
     MultiProvider(
       providers: [
@@ -44,15 +54,32 @@ void main() async {
         ChangeNotifierProvider.value(value: userProvider),
         ChangeNotifierProvider.value(value: eventProvider),
       ],
-      child: MyApp(onboardingSeen: onboardingSeen),
+      child: MyApp(
+        onboardingSeen: onboardingSeen,
+        isLoggedIn: userProvider.currentUser != null,
+      ),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.onboardingSeen});
+  const MyApp({
+    super.key,
+    required this.onboardingSeen,
+    required this.isLoggedIn,
+  });
 
   final bool onboardingSeen;
+  final bool isLoggedIn;
+  String getInitialRoute() {
+    if (!onboardingSeen) {
+      return EvenlyAppRoutes.onboarding1RouteName;
+    } else if (isLoggedIn) {
+      return EvenlyAppRoutes.screenTabsRouteName;
+    } else {
+      return EvenlyAppRoutes.loginScreenRouteName;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,9 +99,7 @@ class MyApp extends StatelessWidget {
 
       supportedLocales: AppLocalizations.supportedLocales,
 
-      initialRoute: onboardingSeen
-          ? EvenlyAppRoutes.loginScreenRouteName
-          : EvenlyAppRoutes.onboarding1RouteName,
+      initialRoute: getInitialRoute(),
 
       routes: {
         EvenlyAppRoutes.onboarding1RouteName: (context) => OnboardingScreen1(),
